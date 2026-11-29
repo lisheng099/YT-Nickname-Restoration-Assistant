@@ -200,17 +200,78 @@ const BgNotes = {
   DB_NAME: "sm_viewer_local_notes_db",
   STORE_NAME: "notes",
   REV_KEY: "sm_viewer_notes_rev",
+  PROFILES_KEY: "sm_viewer_profiles",
+  DEFAULT_PROFILES: [
+    { id: "p1", name: "設定檔 1（日常）" },
+    { id: "p2", name: "設定檔 2（工作）" },
+    { id: "p3", name: "設定檔 3" },
+  ],
 
+  activeProfileId: null,
+  profiles: null,
   index: ViewerNotesModel.createIndex(),
   store: null,
   readyPromise: null,
+
+  normalizeProfiles: function (raw) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    const list = [];
+    const seen = new Set();
+    for (const item of Array.isArray(src.list) ? src.list : this.DEFAULT_PROFILES) {
+      if (!item || typeof item !== "object") continue;
+      const id = String(item.id || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const name = String(item.name || id).trim().slice(0, 24) || id;
+      list.push({ id, name });
+    }
+    if (!seen.has("p1")) list.unshift({ id: "p1", name: "設定檔 1（日常）" });
+    const active = seen.has(src.active) ? src.active : list[0].id;
+    return { active, list: list.slice(0, 10) };
+  },
+
+  readProfiles: function () {
+    return new Promise((resolve) => {
+      try {
+        if (typeof chrome === "undefined" || !chrome.storage || !chrome.storage.local) {
+          return resolve(this.normalizeProfiles(null));
+        }
+        chrome.storage.local.get(this.PROFILES_KEY, (res) => {
+          resolve(this.normalizeProfiles(res && res[this.PROFILES_KEY]));
+        });
+      } catch {
+        resolve(this.normalizeProfiles(null));
+      }
+    });
+  },
+
+  saveProfiles: async function (state) {
+    const clean = this.normalizeProfiles(state);
+    this.profiles = clean.list;
+    this.activeProfileId = clean.active;
+    if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+      await chrome.storage.local.set({ [this.PROFILES_KEY]: clean });
+    }
+    return clean;
+  },
+
+  dbName: function () {
+    return this.activeProfileId && this.activeProfileId !== "p1"
+      ? `${this.DB_NAME}:${this.activeProfileId}`
+      : this.DB_NAME;
+  },
 
   ready: function () {
     if (!this.readyPromise) {
       this.readyPromise = (async () => {
         try {
+          if (!this.activeProfileId) {
+            const p = await this.readProfiles();
+            this.activeProfileId = p.active;
+            this.profiles = p.list;
+          }
           if (typeof idbKeyval !== "undefined") {
-            this.store = idbKeyval.createStore(this.DB_NAME, this.STORE_NAME);
+            this.store = idbKeyval.createStore(this.dbName(), this.STORE_NAME);
             const entries = await idbKeyval.entries(this.store);
             this.index.load(entries.map(([, val]) => val));
           }
@@ -220,6 +281,43 @@ const BgNotes = {
       })();
     }
     return this.readyPromise;
+  },
+
+  getProfiles: async function () {
+    await this.ready();
+    return { active: this.activeProfileId || "p1", list: this.profiles || this.DEFAULT_PROFILES };
+  },
+
+  switchProfile: async function (profileId) {
+    await this.ready();
+    const cur = await this.readProfiles();
+    if (!cur.list.some((p) => p.id === profileId)) throw new Error("profile_not_found");
+    if (cur.active === profileId) return cur;
+    const next = await this.saveProfiles({ ...cur, active: profileId });
+    this.index = ViewerNotesModel.createIndex();
+    this.store = null;
+    this.readyPromise = null;
+    await this.ready();
+    this.bumpRev();
+    return next;
+  },
+
+  renameProfile: async function (profileId, name) {
+    await this.ready();
+    const cleanName = String(name || "").trim().slice(0, 24);
+    if (!cleanName) throw new Error("empty_name");
+    const cur = await this.readProfiles();
+    const nextList = cur.list.map((p) => (p.id === profileId ? { ...p, name: cleanName } : p));
+    return this.saveProfiles({ ...cur, list: nextList });
+  },
+
+  addProfile: async function (name) {
+    await this.ready();
+    const cur = await this.readProfiles();
+    if (cur.list.length >= 10) throw new Error("profile_limit");
+    const id = `p_${Date.now().toString(36)}`;
+    const cleanName = String(name || "").trim().slice(0, 24) || `設定檔 ${cur.list.length + 1}`;
+    return this.saveProfiles({ active: cur.active, list: [...cur.list, { id, name: cleanName }] });
   },
 
   bumpRev: function () {

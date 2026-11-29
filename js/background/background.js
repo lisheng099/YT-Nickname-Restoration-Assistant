@@ -104,6 +104,35 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true;
   }
 
+  if (request.type === "NOTES_PROFILES_GET") {
+    BgNotes.getProfiles().then((res) => sendResponse({ ok: true, ...res }));
+    return true;
+  }
+
+  if (request.type === "NOTES_PROFILE_SWITCH") {
+    BgNotes.switchProfile(request.profileId).then(
+      (res) => sendResponse({ ok: true, ...res }),
+      (e) => sendResponse({ ok: false, error: (e && e.message) || "error" })
+    );
+    return true;
+  }
+
+  if (request.type === "NOTES_PROFILE_RENAME") {
+    BgNotes.renameProfile(request.profileId, request.name).then(
+      (res) => sendResponse({ ok: true, ...res }),
+      (e) => sendResponse({ ok: false, error: (e && e.message) || "error" })
+    );
+    return true;
+  }
+
+  if (request.type === "NOTES_PROFILE_ADD") {
+    BgNotes.addProfile(request.name).then(
+      (res) => sendResponse({ ok: true, ...res }),
+      (e) => sendResponse({ ok: false, error: (e && e.message) || "error" })
+    );
+    return true;
+  }
+
   if (request.type === "RESOLVE_CHANNEL_INFO") {
     const tabId = sender.tab ? sender.tab.id : null;
     handleResolveChannelInfo(request.handle, request.ttlMs, tabId, request).then((result) =>

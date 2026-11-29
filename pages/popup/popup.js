@@ -271,6 +271,76 @@ async function init() {
   }
   updateStats();
   loadSettings();
+  loadProfiles();
+}
+
+const profileSelect = document.getElementById("profileSelect");
+const profileRenameBtn = document.getElementById("profileRenameBtn");
+const profileAddBtn = document.getElementById("profileAddBtn");
+
+function renderProfiles(res) {
+  if (!profileSelect || !res || !Array.isArray(res.list)) return;
+  profileSelect.textContent = "";
+  for (const p of res.list) {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.name;
+    if (p.id === res.active) opt.selected = true;
+    profileSelect.appendChild(opt);
+  }
+}
+
+function loadProfiles() {
+  if (!profileSelect) return;
+  chrome.runtime.sendMessage({ type: "NOTES_PROFILES_GET" }, (res) => {
+    if (chrome.runtime.lastError || !res || !res.ok) return;
+    renderProfiles(res);
+  });
+}
+
+if (profileSelect) {
+  profileSelect.addEventListener("change", () => {
+    chrome.runtime.sendMessage({ type: "NOTES_PROFILE_SWITCH", profileId: profileSelect.value }, (res) => {
+      if (chrome.runtime.lastError || !res || !res.ok) return;
+      renderProfiles(res);
+      updateStats();
+    });
+  });
+}
+
+if (profileRenameBtn) {
+  profileRenameBtn.addEventListener("click", () => {
+    if (!profileSelect) return;
+    const curOpt = profileSelect.options[profileSelect.selectedIndex];
+    const nextName = window.prompt("輸入新的設定檔名稱（最多 24 字）：", curOpt ? curOpt.textContent : "");
+    if (!nextName || !nextName.trim()) return;
+    chrome.runtime.sendMessage(
+      { type: "NOTES_PROFILE_RENAME", profileId: profileSelect.value, name: nextName.trim() },
+      (res) => {
+        if (chrome.runtime.lastError || !res || !res.ok) return;
+        renderProfiles(res);
+      }
+    );
+  });
+}
+
+if (profileAddBtn) {
+  profileAddBtn.addEventListener("click", () => {
+    const nextName = window.prompt("新增設定檔名稱（例如：日常、工作、合作台）：", "");
+    if (!nextName || !nextName.trim()) return;
+    chrome.runtime.sendMessage({ type: "NOTES_PROFILE_ADD", name: nextName.trim() }, (res) => {
+      if (chrome.runtime.lastError || !res || !res.ok) return;
+      const added = res.list[res.list.length - 1];
+      if (added) {
+        chrome.runtime.sendMessage({ type: "NOTES_PROFILE_SWITCH", profileId: added.id }, (sw) => {
+          renderProfiles(sw && sw.ok ? sw : res);
+          updateStats();
+        });
+      } else {
+        renderProfiles(res);
+      }
+    });
+  });
 }
 
 init();

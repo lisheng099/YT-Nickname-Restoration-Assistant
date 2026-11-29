@@ -94,3 +94,26 @@ test("長度上限與主播版一致（暱稱 40、備註 500）；舊資料超�
   assert.equal(rec.customNickname, "暱".repeat(40));
   assert.equal(rec.notes[0].length, 400, "notes up to 500 characters are kept");
 });
+
+test("多設定檔正規化與 IndexedDB 隔離：p1 沿用預設資料庫，其他設定檔獨立存放", () => {
+  const { BgNotes } = require("../js/background/bg_notes.js");
+  const def = BgNotes.normalizeProfiles(null);
+  assert.equal(def.active, "p1");
+  assert.equal(def.list.length, 3);
+
+  const custom = BgNotes.normalizeProfiles({
+    active: "p2",
+    list: [
+      { id: "p1", name: "日常" },
+      { id: "p2", name: "工作用" },
+    ],
+  });
+  assert.equal(custom.active, "p2");
+  assert.equal(custom.list[1].name, "工作用");
+
+  BgNotes.activeProfileId = "p1";
+  assert.equal(BgNotes.dbName(), BgNotes.DB_NAME);
+  BgNotes.activeProfileId = "p2";
+  assert.equal(BgNotes.dbName(), `${BgNotes.DB_NAME}:p2`);
+  BgNotes.activeProfileId = null;
+});
