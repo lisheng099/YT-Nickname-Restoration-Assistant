@@ -1,0 +1,10 @@
+{
+  "appName": {
+    "description": "Extension Name",
+    "message": "시청자 메모장｜YT 닉네임 복원 도우미"
+  },
+  "appDesc": {
+    "description": "Extension Description",
+    "message": "유튜브 실시간 채팅과 댓글의 @핸들을 실제 채널명으로 자동 복원하고, 나만의 별명과 메모를 100% 로컬에 저장합니다."
+  }
+}

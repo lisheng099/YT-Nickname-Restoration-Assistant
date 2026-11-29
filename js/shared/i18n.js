@@ -28,6 +28,8 @@ const I18n = {
               this.currentLang = "zh-TW";
             } else if (uiLang.startsWith("ja")) {
               this.currentLang = "ja";
+            } else if (uiLang.startsWith("ko")) {
+              this.currentLang = "ko";
             } else {
               this.currentLang = "en";
             }
