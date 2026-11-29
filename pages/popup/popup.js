@@ -312,7 +312,7 @@ if (profileRenameBtn) {
   profileRenameBtn.addEventListener("click", () => {
     if (!profileSelect) return;
     const curOpt = profileSelect.options[profileSelect.selectedIndex];
-    const nextName = window.prompt("輸入新的設定檔名稱（最多 24 字）：", curOpt ? curOpt.textContent : "");
+    const nextName = window.prompt(I18n.t("profile_rename_prompt"), curOpt ? curOpt.textContent : "");
     if (!nextName || !nextName.trim()) return;
     chrome.runtime.sendMessage(
       { type: "NOTES_PROFILE_RENAME", profileId: profileSelect.value, name: nextName.trim() },
@@ -326,7 +326,7 @@ if (profileRenameBtn) {
 
 if (profileAddBtn) {
   profileAddBtn.addEventListener("click", () => {
-    const nextName = window.prompt("新增設定檔名稱（例如：日常、工作、合作台）：", "");
+    const nextName = window.prompt(I18n.t("profile_add_prompt"), "");
     if (!nextName || !nextName.trim()) return;
     chrome.runtime.sendMessage({ type: "NOTES_PROFILE_ADD", name: nextName.trim() }, (res) => {
       if (chrome.runtime.lastError || !res || !res.ok) return;
