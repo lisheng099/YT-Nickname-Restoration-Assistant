@@ -1,4 +1,4 @@
-📺 YT Nickname Restorer
+📺 Viewer's Memo｜YT Nickname Restorer
 
 📖 Introduction
 YT Nickname Restorer is a browser extension designed specifically for YouTube viewers. To solve the issue of YouTube replacing user names with unrecognizable Handles (e.g., @User-xk9lp...), this tool automatically restores these codes to the channel's real display name in Live Chats and Comments—and lets you save your own private custom nicknames and notes for regulars.
