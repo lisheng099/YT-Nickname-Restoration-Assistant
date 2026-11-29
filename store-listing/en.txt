@@ -42,24 +42,16 @@ Hover your mouse over a restored name to see a floating info card:
 - Fetch Speed Control: Choose between "Normal" and "Slow (Safe Mode)" to match your viewing habits.
 - Customizable cache expiration and auto-delete days.
 
-💾 Import & Export: The Ultimate Community Tool
-Located on the "Viewer Data" page, sharing a backup file (.json) lets fan communities build a shared regulars list together.
-
-How to use:
-1. Click the extension icon in the top right corner of your browser.
-2. Click "📋 Open Viewer Data".
-3. Use "Export" to save your collected channel names as a JSON file, or "Import" to merge a file shared by others into your local list.
-4. Your custom nicknames and notes are exported and imported separately, under "Backup & clear" at the bottom of the page. Importing merges them with what you have: notes are combined and nothing is deleted.
-
-🤝 Why use Import?
-- Crowd-sourced "Regulars List": Veteran fans can share their accumulated list in fan communities so newcomers recognize regulars right away.
-- Instant Display, No Waiting: Names already in your list appear immediately even in busy live chats.
-- Safe Import: Choose "Safe Import (Mark Expired)" to mark imported entries as expired; they display right away and are re-checked in the background when they appear on screen.
+💾 Local JSON Backup, Profiles & Stylus Compatibility
+- Multiple Custom-Named Profiles: Switch between Profiles 1/2/3 (or rename/add up to 10) directly from the popup to keep Daily and Work nicknames/notes completely separate.
+- Instant Name-Restore Toggle: Turn off automatic channel-name lookups & replacement anytime (no page reload needed) if you only want to use local nicknames and notes.
+- Full Stylus / Custom Chat CSS Compatibility: Restored names and custom nicknames stay inside YouTube's native name element so your chat themes, colors, fonts, shadows, and ellipsis styles apply cleanly.
+- JSON Backup & Merge Import: Export or merge-import your custom nicknames and notes under "Backup & clear" in Viewer Data—importing combines notes without deleting existing entries.
 
 🛠️ FAQ & Troubleshooting
 
 Q1: Why do some names have a dotted underline?
-A: The entry was imported with "Safe Import" or hasn't been refreshed for longer than the expiration period (15 days by default). It still displays normally and is updated in the background the next time that name appears.
+A: The cached channel name hasn't been refreshed for longer than the expiration period (15 days by default). It still displays normally and is refreshed in the background the next time that name appears.
 
 Q2: What if names stop restoring?
 A: Looking up many new names in a short time may get temporarily limited by YouTube; the extension slows down automatically. If lookups keep failing, it pauses new lookups and keeps showing names it already has. Wait a few minutes, then open the extension popup and click the "⚠️ Backend Fuse (Fetcher)" indicator to resume. If you keep live streams open for long periods, switch to "Slow (Safe Mode)" in settings. If it keeps happening, YouTube may have changed its pages; please let us know via "🐦 Report Issue" in the popup.
