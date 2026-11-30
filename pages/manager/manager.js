@@ -595,6 +595,8 @@ function handleNotesImportFile(event) {
 if (els.themeSelect && window.ThemeManager) {
   els.themeSelect.onchange = (e) => window.ThemeManager.setMode(e.target.value);
 }
+// inside the hub the sidebar already has the theme picker: one control, not two
+if (els.themeSelect && window.parent !== window) els.themeSelect.style.display = "none";
 
 els.sortHeaders.forEach((th) => (th.onclick = () => handleSort(th.dataset.sort)));
 els.selectAll.onchange = (e) => {

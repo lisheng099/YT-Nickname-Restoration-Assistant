@@ -20,6 +20,10 @@ try {
 
 // 版本更新時重置保險絲
 chrome.runtime.onInstalled.addListener((details) => {
+  // first install: open the user guide so a new user sees what to do first (not on updates or reloads)
+  if (details.reason === "install") {
+    chrome.tabs.create({ url: chrome.runtime.getURL("pages/hub/hub.html#manual") }).catch(() => {});
+  }
   if (details.reason === "update") {
     const { FUSE_FE_KEY, FUSE_BE_KEY } = AppConfig;
     const resetState = { status: "NORMAL", reason: null, timestamp: Date.now() };
