@@ -77,6 +77,7 @@
   function buildPopoutCss(cfg) {
     const greenScreen = Boolean(cfg && cfg.greenScreen);
     const horizontal = Boolean(cfg && cfg.horizontal);
+    const transparentBubbles = Boolean(cfg && cfg.transparentBubbles);
     if (!greenScreen && !horizontal) return "";
 
     const parts = [
@@ -133,11 +134,16 @@
       }
       yt-live-chat-text-message-renderer {
         background: transparent !important;
-        ${horizontal ? "" : "text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.75) !important;"}
+        ${horizontal && !transparentBubbles ? "" : "text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000 !important;"}
       }`);
     }
 
     if (horizontal) {
+      const bubbleBg = greenScreen && transparentBubbles ? "#00ff00" : "#121826";
+      const bubbleShadow =
+        greenScreen && transparentBubbles
+          ? "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000"
+          : "none";
       parts.push(`
       #item-list.yt-live-chat-renderer,
       yt-live-chat-item-list-renderer,
@@ -161,7 +167,7 @@
         overflow: hidden !important;
         transform: none !important;
       }
-      /* Fully opaque solid background (#121826) prevents green-screen bleed during OBS chroma key */
+      /* Solid pill or chroma-key green bubble (no semi-transparent green bleed) */
       yt-live-chat-text-message-renderer,
       yt-live-chat-paid-message-renderer,
       yt-live-chat-membership-item-renderer {
@@ -171,11 +177,11 @@
         padding: 6px 14px !important;
         margin: 0 !important;
         border-radius: 999px !important;
-        background: #121826 !important;
-        background-color: #121826 !important;
+        background: ${bubbleBg} !important;
+        background-color: ${bubbleBg} !important;
         box-shadow: none !important;
         color: #ffffff !important;
-        text-shadow: none !important;
+        text-shadow: ${bubbleShadow} !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
@@ -200,6 +206,7 @@
       targetUrl: typeof src.targetUrl === "string" ? src.targetUrl.trim() : "",
       greenScreen: Boolean(src.greenScreen),
       horizontal: Boolean(src.horizontal),
+      transparentBubbles: Boolean(src.transparentBubbles),
     };
   }
 

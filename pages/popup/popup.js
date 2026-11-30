@@ -10,6 +10,7 @@
   const urlInput = document.getElementById("popoutTargetUrlInput");
   const greenInput = document.getElementById("popoutGreenScreenInput");
   const horizInput = document.getElementById("popoutHorizontalInput");
+  const transInput = document.getElementById("popoutTransparentBubblesInput");
   const fuseContainer = document.getElementById("fuseContainer");
   const fuseBe = document.getElementById("fuseBackendCapsule");
   const fuseFe = document.getElementById("fuseFrontendCapsule");
@@ -26,17 +27,19 @@
     themeSelect.addEventListener("change", (e) => window.ThemeManager.setMode(e.target.value));
   }
 
-  // Counts
-  chrome.runtime.sendMessage({ type: "GET_CACHE_COUNT" }, (res) => {
-    if (!chrome.runtime.lastError && res && typeof res.count === "number" && countEl) {
-      countEl.textContent = res.count.toLocaleString();
-    }
-  });
-  chrome.runtime.sendMessage({ type: "NOTES_GET_ALL" }, (res) => {
-    if (!chrome.runtime.lastError && res && res.records && notesCountEl) {
-      notesCountEl.textContent = Object.keys(res.records).length.toLocaleString();
-    }
-  });
+  function updateStats() {
+    chrome.runtime.sendMessage({ type: "GET_CACHE_COUNT" }, (res) => {
+      if (!chrome.runtime.lastError && res && typeof res.count === "number" && countEl) {
+        countEl.textContent = res.count.toLocaleString();
+      }
+    });
+    chrome.runtime.sendMessage({ type: "NOTES_COUNT" }, (res) => {
+      if (!chrome.runtime.lastError && res && typeof res.count === "number" && notesCountEl) {
+        notesCountEl.textContent = res.count.toLocaleString();
+      }
+    });
+  }
+  updateStats();
 
   // Quick toggles (instant save)
   chrome.storage.local.get([RESTORE_NAMES_KEY, LOCAL_NOTES_KEY], (res) => {
@@ -56,12 +59,14 @@
 
   // OBS Popout Basic Capture (instant save)
   if (urlInput && greenInput && horizInput && POPOUT_STYLE_KEY) {
-    chrome.storage.local.get([POPOUT_STYLE_KEY], (res) => {
-      const cfg = res && res[POPOUT_STYLE_KEY] && typeof res[POPOUT_STYLE_KEY] === "object" ? res[POPOUT_STYLE_KEY] : {};
+    const renderPopout = (raw) => {
+      const cfg = raw && typeof raw === "object" ? raw : {};
       urlInput.value = typeof cfg.targetUrl === "string" ? cfg.targetUrl : "";
       greenInput.checked = Boolean(cfg.greenScreen);
       horizInput.checked = Boolean(cfg.horizontal);
-    });
+      if (transInput) transInput.checked = Boolean(cfg.transparentBubbles);
+    };
+    chrome.storage.local.get([POPOUT_STYLE_KEY], (res) => renderPopout(res ? res[POPOUT_STYLE_KEY] : null));
     let timer = null;
     const savePopout = () => {
       chrome.storage.local.set({
@@ -69,6 +74,7 @@
           targetUrl: urlInput.value.trim(),
           greenScreen: greenInput.checked,
           horizontal: horizInput.checked,
+          transparentBubbles: Boolean(transInput && transInput.checked),
         },
       });
     };
@@ -79,54 +85,108 @@
     urlInput.addEventListener("change", savePopout);
     greenInput.addEventListener("change", savePopout);
     horizInput.addEventListener("change", savePopout);
+    if (transInput) transInput.addEventListener("change", savePopout);
   }
 
-  // Profile switcher
+  // Profile switcher with inline editor (no window.prompt to avoid popup closing / warnings)
   const profileSelect = document.getElementById("profileSelect");
   const profileRenameBtn = document.getElementById("profileRenameBtn");
   const profileAddBtn = document.getElementById("profileAddBtn");
-  function refreshProfiles() {
+  const editRow = document.getElementById("profileEditRow");
+  const editInput = document.getElementById("profileEditInput");
+  const editOk = document.getElementById("profileEditOk");
+  const editCancel = document.getElementById("profileEditCancel");
+  let editMode = null; // "rename" | "add"
+
+  function renderProfiles(res) {
+    if (!profileSelect || !res || !Array.isArray(res.list)) return;
+    profileSelect.textContent = "";
+    for (const p of res.list) {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = p.name;
+      if (p.id === res.active) opt.selected = true;
+      profileSelect.appendChild(opt);
+    }
+  }
+  function loadProfiles() {
     if (!profileSelect) return;
-    chrome.runtime.sendMessage({ type: "NOTES_GET_PROFILES" }, (res) => {
-      if (chrome.runtime.lastError || !res || !Array.isArray(res.profiles)) return;
-      profileSelect.innerHTML = "";
-      for (const p of res.profiles) {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = p.name;
-        if (p.id === res.activeId) opt.selected = true;
-        profileSelect.appendChild(opt);
-      }
+    chrome.runtime.sendMessage({ type: "NOTES_PROFILES_GET" }, (res) => {
+      if (chrome.runtime.lastError || !res || !res.ok) return;
+      renderProfiles(res);
     });
   }
+  function openEdit(mode, initial, placeholder) {
+    if (!editRow || !editInput) return;
+    editMode = mode;
+    editInput.value = initial || "";
+    editInput.placeholder = placeholder || "";
+    editRow.style.display = "flex";
+    editInput.focus();
+    editInput.select();
+  }
+  function closeEdit() {
+    editMode = null;
+    if (editRow) editRow.style.display = "none";
+  }
+  function commitEdit() {
+    const val = (editInput ? editInput.value : "").trim();
+    const mode = editMode;
+    closeEdit();
+    if (!val || !mode) return;
+    if (mode === "rename" && profileSelect) {
+      chrome.runtime.sendMessage(
+        { type: "NOTES_PROFILE_RENAME", profileId: profileSelect.value, name: val },
+        (res) => {
+          if (!chrome.runtime.lastError && res && res.ok) renderProfiles(res);
+        },
+      );
+    } else if (mode === "add") {
+      chrome.runtime.sendMessage({ type: "NOTES_PROFILE_ADD", name: val }, (res) => {
+        if (chrome.runtime.lastError || !res || !res.ok) return;
+        const added = res.list[res.list.length - 1];
+        if (added) {
+          chrome.runtime.sendMessage({ type: "NOTES_PROFILE_SWITCH", profileId: added.id }, (sw) => {
+            renderProfiles(sw && sw.ok ? sw : res);
+            updateStats();
+          });
+        } else {
+          renderProfiles(res);
+        }
+      });
+    }
+  }
+
   if (profileSelect) {
-    refreshProfiles();
+    loadProfiles();
     profileSelect.addEventListener("change", () => {
-      chrome.runtime.sendMessage({ type: "NOTES_SET_ACTIVE_PROFILE", id: profileSelect.value }, () => {
-        chrome.runtime.sendMessage({ type: "NOTES_GET_ALL" }, (res) => {
-          if (!chrome.runtime.lastError && res && res.records && notesCountEl) {
-            notesCountEl.textContent = Object.keys(res.records).length.toLocaleString();
-          }
-        });
+      chrome.runtime.sendMessage({ type: "NOTES_PROFILE_SWITCH", profileId: profileSelect.value }, (res) => {
+        if (chrome.runtime.lastError || !res || !res.ok) return;
+        renderProfiles(res);
+        updateStats();
       });
     });
-    if (profileRenameBtn) {
-      profileRenameBtn.addEventListener("click", () => {
-        const opt = profileSelect.options[profileSelect.selectedIndex];
-        const next = prompt(window.I18n ? window.I18n.t("profile_rename_prompt") : "New name:", opt ? opt.textContent : "");
-        if (next && next.trim()) {
-          chrome.runtime.sendMessage({ type: "NOTES_RENAME_PROFILE", id: profileSelect.value, name: next.trim() }, refreshProfiles);
-        }
-      });
-    }
-    if (profileAddBtn) {
-      profileAddBtn.addEventListener("click", () => {
-        const next = prompt(window.I18n ? window.I18n.t("profile_add_prompt") : "New profile name:", "");
-        if (next && next.trim()) {
-          chrome.runtime.sendMessage({ type: "NOTES_ADD_PROFILE", name: next.trim() }, refreshProfiles);
-        }
-      });
-    }
+  }
+  if (editOk) editOk.addEventListener("click", commitEdit);
+  if (editCancel) editCancel.addEventListener("click", closeEdit);
+  if (editInput) {
+    editInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); commitEdit(); }
+      else if (e.key === "Escape") { e.preventDefault(); closeEdit(); }
+    });
+  }
+  if (profileRenameBtn) {
+    profileRenameBtn.addEventListener("click", () => {
+      const opt = profileSelect && profileSelect.options[profileSelect.selectedIndex];
+      const hint = window.I18n ? window.I18n.t("profile_rename_prompt") : "New name";
+      openEdit("rename", opt ? opt.textContent : "", hint);
+    });
+  }
+  if (profileAddBtn) {
+    profileAddBtn.addEventListener("click", () => {
+      const hint = window.I18n ? window.I18n.t("profile_add_prompt") : "New profile name";
+      openEdit("add", "", hint);
+    });
   }
 
   // Fuse indicator (only shown when tripped)

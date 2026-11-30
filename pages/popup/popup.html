@@ -188,6 +188,12 @@
       <button type="button" id="profileAddBtn" class="mini-btn" data-i18n-title="profile_add_title" title="新增設定檔">＋</button>
     </div>
 
+    <div id="profileEditRow" class="row" style="display: none">
+      <input type="text" id="profileEditInput" maxlength="24" style="flex: 1; min-width: 0; padding: 4px 6px" />
+      <button type="button" id="profileEditOk" class="mini-btn">✓</button>
+      <button type="button" id="profileEditCancel" class="mini-btn">✕</button>
+    </div>
+
     <div class="row">
       <label>
         <input type="checkbox" id="restoreNamesInput" checked />
@@ -219,6 +225,10 @@
         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer">
           <input type="checkbox" id="popoutHorizontalInput" />
           <span data-i18n="popout_horizontal">橫向聊天室模式</span>
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer">
+          <input type="checkbox" id="popoutTransparentBubblesInput" />
+          <span data-i18n="popout_transparent_bubbles">橫向氣泡一併綠幕去背（只留文字）</span>
         </label>
         <div class="hint" data-i18n="popout_capture_hint">
           僅套用於符合上述網址的彈出聊天室，不影響觀看頁。若需進階樣式客製，可搭配其他自訂 CSS 工具。

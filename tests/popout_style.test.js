@@ -81,4 +81,9 @@ test("buildPopoutCss generates green screen and horizontal rules independently",
   const both = PopoutStyle.buildPopoutCss({ greenScreen: true, horizontal: true });
   assert.match(both, /#00ff00/);
   assert.match(both, /flex-direction:\s*row/);
+  assert.match(both, /#121826/);
+
+  const transparent = PopoutStyle.buildPopoutCss({ greenScreen: true, horizontal: true, transparentBubbles: true });
+  assert.match(transparent, /background:\s*#00ff00/);
+  assert.doesNotMatch(transparent, /#121826/);
 });
