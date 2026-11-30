@@ -31,6 +31,8 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area === "local" && window.AppConfig && changes[window.AppConfig.LANG_KEY]) {
         window.I18n.init().then(() => window.I18n.translatePage(document));
+        // the other pages were drawn in the old language: draw them again
+        for (const f of frames.values()) if (f.hidden) f.contentWindow?.location.reload();
       }
     });
   }

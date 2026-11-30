@@ -14,8 +14,23 @@
 
   if (versionSpan) versionSpan.textContent = "v" + chrome.runtime.getManifest().version;
 
+  // the language picker sits in the popup itself: someone who cannot read the current language still finds it
+  const langSelect = document.getElementById("langSelect");
   if (window.I18n) {
-    window.I18n.init().then(() => window.I18n.translatePage(document));
+    window.I18n.init().then(() => {
+      window.I18n.translatePage(document);
+      if (langSelect) langSelect.value = window.I18n.getLang();
+    });
+  }
+  if (langSelect) {
+    langSelect.addEventListener("change", () => {
+      const lang = langSelect.value;
+      chrome.storage.local.set({ [window.AppConfig.LANG_KEY]: lang }, () => {
+        if (!window.I18n) return;
+        window.I18n.setLang(lang);
+        window.I18n.translatePage(document);
+      });
+    });
   }
 
   if (themeSelect && window.ThemeManager) {
@@ -194,7 +209,7 @@
   document.getElementById("openSettingsBtn")?.addEventListener("click", () => openHub("settings"));
   document.getElementById("openManualBtn")?.addEventListener("click", () => openHub("manual"));
   document.getElementById("openReadmeBtn")?.addEventListener("click", () => {
-    chrome.tabs.create({ url: chrome.runtime.getURL("README.txt") });
+    chrome.tabs.create({ url: chrome.runtime.getURL("pages/readme/readme.html") });
   });
   document.getElementById("openTwitterBtn")?.addEventListener("click", () => {
     chrome.tabs.create({ url: "https://x.com/Boo12087" });

@@ -49,6 +49,11 @@ class PageScanner {
         sel: "yt-gift-message-view-model #author-name",
         mode: this.MODE.STANDARD, // 標準模式
       },
+      {
+        // 新版禮物訊息 (例如「贈送花束」)：名稱在 #author-name-v2 的 yt-attributed-string 裡，顯示的是 @handle
+        sel: "yt-gift-message-view-model #author-name-v2 .ytAttributedStringHost > span",
+        mode: this.MODE.STANDARD,
+      },
 
       // --- 📊 投票活動區塊 (外層包覆模式) ---
       {
