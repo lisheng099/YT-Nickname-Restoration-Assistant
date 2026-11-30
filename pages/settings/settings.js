@@ -236,7 +236,7 @@
   }
 
   document.getElementById("openReadmeBtn")?.addEventListener("click", () => {
-    chrome.tabs.create({ url: chrome.runtime.getURL("README.txt") });
+    chrome.tabs.create({ url: chrome.runtime.getURL("pages/readme/readme.html") });
   });
   document.getElementById("openTwitterBtn")?.addEventListener("click", () => {
     chrome.tabs.create({ url: "https://x.com/Boo12087" });

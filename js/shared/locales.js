@@ -5,7 +5,10 @@
 
 const I18nLocales = {
   "zh-TW": {
-    "app_title": "YT 暱稱還原助手",
+    "app_title": "觀眾的小本本",
+    "cached_channels": "已快取頻道",
+    "local_notes_count": "筆記觀眾",
+    "language": "語言 (Language):",
     "cached_nicknames": "已快取的暱稱",
     "preferences": "偏好設定",
     "max_length": "名稱最大長度:",
@@ -254,7 +257,10 @@ const I18nLocales = {
     "people_delete_cache": "刪除快取"
   },
   "zh-CN": {
-    "app_title": "YT 昵称还原助手",
+    "app_title": "观众的小本本",
+    "cached_channels": "已缓存频道",
+    "local_notes_count": "笔记观众",
+    "language": "语言 (Language):",
     "cached_nicknames": "已缓存的昵称",
     "preferences": "偏好设置",
     "max_length": "名称最大长度:",
@@ -503,7 +509,10 @@ const I18nLocales = {
     "people_delete_cache": "删除缓存"
   },
   "en": {
-    "app_title": "YT Nickname Restorer",
+    "app_title": "Viewer's Memo",
+    "cached_channels": "Cached channels",
+    "local_notes_count": "Viewers with notes",
+    "language": "Language:",
     "cached_nicknames": "Cached Nicknames",
     "preferences": "Preferences",
     "max_length": "Max Name Length:",
@@ -752,7 +761,10 @@ const I18nLocales = {
     "people_delete_cache": "Delete cache"
   },
   "ja": {
-    "app_title": "YT ニックネーム復元アシスタント",
+    "app_title": "視聴者のメモ帳",
+    "cached_channels": "キャッシュ済みチャンネル",
+    "local_notes_count": "メモした視聴者",
+    "language": "言語 (Language):",
     "cached_nicknames": "キャッシュされたニックネーム",
     "preferences": "設定",
     "max_length": "最大文字数:",
@@ -1001,7 +1013,10 @@ const I18nLocales = {
     "people_delete_cache": "キャッシュ削除"
   },
   "ko": {
-    "app_title": "시청자 메모장｜YT 닉네임 복원 도우미",
+    "app_title": "시청자 메모장",
+    "cached_channels": "캐시된 채널",
+    "local_notes_count": "메모한 시청자",
+    "language": "언어 (Language):",
     "cached_nicknames": "캐시된 닉네임",
     "preferences": "환경 설정",
     "max_length": "최대 이름 길이:",

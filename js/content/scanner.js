@@ -49,6 +49,11 @@ class PageScanner {
         sel: "yt-gift-message-view-model #author-name",
         mode: this.MODE.STANDARD, // 標準模式
       },
+      {
+        // 新版禮物訊息 (例如「贈送花束」)：名稱在 #author-name-v2 的 yt-attributed-string 裡，顯示的是 @handle
+        sel: "yt-gift-message-view-model #author-name-v2 .ytAttributedStringHost > span",
+        mode: this.MODE.STANDARD,
+      },
 
       // --- 📊 投票活動區塊 (外層包覆模式) ---
       {
@@ -342,7 +347,9 @@ class PageScanner {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["href", "id", "class", "data-rn-cid"],
+      // no "class": YouTube changes classes all the time (player, buttons, hover), and none of the targets
+      // becomes one through a class change; new targets arrive as added nodes or an id/href change
+      attributeFilter: ["href", "id", "data-rn-cid"],
     });
   }
 

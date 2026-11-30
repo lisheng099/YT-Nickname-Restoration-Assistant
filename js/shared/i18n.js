@@ -86,4 +86,26 @@ const I18n = {
   apply: function (root = document) {
     this.render(root);
   },
+
+  // 頁面用的名稱：settings / hub / popup 呼叫這三個 (之前沒有定義，切換語言時整頁不會翻譯)
+  translatePage: function (root = document) {
+    this.render(root);
+    try {
+      if (root && root.documentElement) root.documentElement.lang = this.currentLang;
+    } catch {
+      // 不是完整文件時略過
+    }
+  },
+
+  getLang: function () {
+    return this.currentLang;
+  },
+
+  setLang: function (lang) {
+    if (lang && this.locales[lang]) this.currentLang = lang;
+    return this.currentLang;
+  },
 };
+
+// pages check window.I18n: a top-level const is not a window property, so without this nothing was translated
+if (typeof window !== "undefined") window.I18n = I18n;
