@@ -42,10 +42,10 @@ Hover your mouse over a restored name to see a floating info card:
 - Fetch Speed Control: Choose between "Normal" and "Slow (Safe Mode)" to match your viewing habits.
 - Customizable cache expiration and auto-delete days.
 
-💾 Local JSON Backup, Profiles & Stylus Compatibility
+💾 Local JSON Backup, Profiles & OBS Basic Capture
 - Multiple Custom-Named Profiles: Switch between Profiles 1/2/3 (or rename/add up to 10) directly from the popup to keep Daily and Work nicknames/notes completely separate.
 - Instant Name-Restore Toggle: Turn off automatic channel-name lookups & replacement anytime (no page reload needed) if you only want to use local nicknames and notes.
-- Full Stylus / Custom Chat CSS Compatibility: Restored names and custom nicknames stay inside YouTube's native name element so your chat themes, colors, fonts, shadows, and ellipsis styles apply cleanly.
+- Custom Chat CSS Compatibility & OBS Basic Capture: Restored names and custom nicknames stay inside YouTube's native name element so custom chat CSS applies cleanly. Also includes an optional Green Screen (chroma key) and Horizontal layout mode scoped strictly to a target popout chat URL/video ID for basic OBS window capture.
 - JSON Backup & Merge Import: Export or merge-import your custom nicknames and notes under "Backup & clear" in Viewer Data—importing combines notes without deleting existing entries.
 
 🛠️ FAQ & Troubleshooting

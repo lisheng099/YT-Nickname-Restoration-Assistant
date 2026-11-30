@@ -40,6 +40,10 @@ globalScope.AppConfig = {
   // 本機自訂暱稱與備註變更通知鍵值
   NOTES_REV_KEY: "sm_viewer_notes_rev",
 
+  // OBS 基礎擷取模式（指定彈出聊天室的綠幕背景與橫向模式）設定鍵值
+  // 儲存格式: { targetUrl: string, greenScreen: boolean, horizontal: boolean }
+  POPOUT_STYLE_KEY: "yt_realname_popout_style",
+
   // === 預設參數設定 ===
   // 名稱顯示的最大長度
   DEFAULT_MAX_LENGTH: 20,

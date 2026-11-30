@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <title data-i18n="app_title">YT 暱稱還原助手</title>
+    <style>
+      html {
+        overflow: hidden;
+      }
+      body {
+        width: 308px;
+        margin: 0;
+        padding: 10px;
+        box-sizing: border-box;
+        font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+        font-size: 14px;
+        color: #333;
+        background-color: #f9f9f9;
+        overflow: hidden;
+      }
+      body::-webkit-scrollbar {
+        display: none;
+      }
+      h1 {
+        font-size: 15px;
+        margin: 0 0 8px;
+        color: #0f0f0f;
+      }
+      .badge {
+        background: #e3f2fd;
+        color: #1565c0;
+        padding: 1px 6px;
+        border-radius: 10px;
+        font-size: 10px;
+        vertical-align: middle;
+      }
+      .status-card {
+        background: #f5f5f5;
+        padding: 8px;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        text-align: center;
+        border: 1px solid #eee;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .stat-cell {
+        padding: 2px 4px;
+      }
+      .stat-cell + .stat-cell {
+        border-left: 1px solid #e0e0e0;
+      }
+      .status-num {
+        font-size: 16px;
+        font-weight: bold;
+        color: #2e7d32;
+        display: block;
+        margin-bottom: 2px;
+      }
+      .status-num.notes {
+        color: #1565c0;
+      }
+      .status-desc {
+        color: #666;
+        font-size: 11px;
+      }
+      .fuse-container {
+        display: none;
+        gap: 8px;
+        margin-bottom: 8px;
+        justify-content: space-between;
+      }
+      .fuse-container.show {
+        display: flex;
+      }
+      .fuse-capsule {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 6px 4px;
+        border-radius: 50px;
+        border: 1px solid #ddd;
+        background: #fff;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        user-select: none;
+      }
+      .fuse-capsule:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .fuse-capsule:active {
+        transform: translateY(0);
+      }
+      .fuse-capsule.normal {
+        border-color: #81c784;
+        color: #2e7d32;
+        background: #e8f5e9;
+      }
+      .fuse-capsule.tripped {
+        border-color: #e57373;
+        color: #c62828;
+        background: #ffebee;
+      }
+      .fuse-icon {
+        font-size: 12px;
+      }
+      .fuse-label {
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .btn {
+        width: 100%;
+        padding: 7px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        color: #333;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 5px;
+      }
+      .btn:hover {
+        background: #f0f0f0;
+        border-color: #999;
+      }
+      .settings-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+        font-size: 13px;
+      }
+      .settings-input {
+        width: 50px;
+        padding: 2px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 12px;
+      }
+      .settings-select {
+        padding: 2px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 12px;
+      }
+      input[type="checkbox"] {
+        cursor: pointer;
+        width: 14px;
+        height: 14px;
+        margin: 0;
+      }
+      .btn-save {
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 6px;
+        font-size: 12px;
+        margin-top: 6px;
+        margin-bottom: 0;
+      }
+      .btn-save:hover {
+        background: #43a047;
+      }
+      .footer-link {
+        cursor: pointer;
+        color: #999;
+        font-size: 10px;
+        text-decoration: none;
+        font-family: monospace;
+        transition: color 0.2s;
+      }
+      .footer-link:hover {
+        color: #666;
+        text-decoration: underline;
+      }
+      .footer-container {
+        margin-top: 6px;
+        text-align: center;
+        border-top: 1px solid #eee;
+        padding-top: 4px;
+      }
+      html[data-theme="dark"] body {
+        background-color: #0f172a;
+        color: #e2e8f0;
+      }
+      html[data-theme="dark"] h1 {
+        color: #f8fafc;
+      }
+      html[data-theme="dark"] .badge {
+        background: #1e3a5f;
+        color: #93c5fd;
+      }
+      html[data-theme="dark"] .status-card {
+        background: #1e293b;
+        border-color: #334155;
+      }
+      html[data-theme="dark"] .stat-cell + .stat-cell {
+        border-left-color: #334155;
+      }
+      html[data-theme="dark"] .status-num {
+        color: #4ade80;
+      }
+      html[data-theme="dark"] .status-num.notes {
+        color: #60a5fa;
+      }
+      html[data-theme="dark"] .status-desc {
+        color: #94a3b8;
+      }
+      html[data-theme="dark"] .settings-input,
+      html[data-theme="dark"] .settings-select {
+        background: #0f172a;
+        color: #f1f5f9;
+        border-color: #475569;
+      }
+      html[data-theme="dark"] .btn {
+        background: #1e293b;
+        border-color: #475569;
+        color: #e2e8f0;
+      }
+      html[data-theme="dark"] .btn:hover {
+        background: #334155;
+        border-color: #64748b;
+      }
+      html[data-theme="dark"] .btn-save {
+        background: #2e7d32;
+        color: #fff;
+        border: none;
+      }
+      html[data-theme="dark"] .btn-save:hover {
+        background: #1b5e20;
+      }
+      html[data-theme="dark"] #openManualBtn {
+        background: #1e3a5f !important;
+        border-color: #3b82f6 !important;
+        color: #93c5fd !important;
+      }
+      html[data-theme="dark"] .fuse-capsule.normal {
+        background: #14532d;
+        border-color: #22c55e;
+        color: #86efac;
+      }
+      html[data-theme="dark"] .fuse-capsule.tripped {
+        background: #7f1d1d;
+        border-color: #ef4444;
+        color: #fca5a5;
+      }
+      html[data-theme="dark"] .footer-container {
+        border-top-color: #334155;
+      }
+      html[data-theme="dark"] hr {
+        border-top-color: #334155 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>
+      <span data-i18n="app_title">YT 暱稱還原助手</span>
+      <span class="badge" id="appVersion"></span>
+    </h1>
+
+    <div class="status-card stats-grid">
+      <div class="stat-cell">
+        <span id="countText" class="status-num">...</span>
+        <span class="status-desc" data-i18n="cached_nicknames">已快取的暱稱</span>
+      </div>
+      <div class="stat-cell">
+        <span id="notesCountText" class="status-num notes">...</span>
+        <span class="status-desc" data-i18n="cached_notes_count">自訂暱稱與備註</span>
+      </div>
+    </div>
+
+    <div class="status-card" style="text-align: left; padding: 6px 8px">
+      <div class="settings-row" style="margin-bottom: 0; gap: 4px">
+        <span style="font-size: 11.5px; font-weight: 600; white-space: nowrap" data-i18n="profile_label">設定檔:</span>
+        <select id="profileSelect" class="settings-select" style="flex: 1; min-width: 0" aria-label="Profile"></select>
+        <button type="button" id="profileRenameBtn" data-i18n-title="profile_rename_title" title="重新命名此設定檔" style="padding: 2px 6px; font-size: 11px; cursor: pointer">✏️</button>
+        <button type="button" id="profileAddBtn" data-i18n-title="profile_add_title" title="新增設定檔" style="padding: 2px 6px; font-size: 11px; cursor: pointer">＋</button>
+      </div>
+    </div>
+
+    <div class="status-card" style="text-align: left; padding-bottom: 6px">
+      <div class="settings-row">
+        <span data-i18n="lang_select">語言 (Language):</span>
+        <select id="langSelect" class="settings-select">
+          <option value="zh-TW">繁體中文</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+        </select>
+      </div>
+      <div class="settings-row">
+        <span data-i18n="theme_select">外觀主題:</span>
+        <select id="themeSelect" class="settings-select">
+          <option value="system" data-i18n="theme_system">跟隨系統</option>
+          <option value="light" data-i18n="theme_light">淺色模式</option>
+          <option value="dark" data-i18n="theme_dark">暗黑模式</option>
+        </select>
+      </div>
+      <hr style="border: 0; border-top: 1px dashed #ccc; margin: 5px 0" />
+
+      <div style="font-weight: bold; margin-bottom: 5px; font-size: 12px" data-i18n="preferences">
+        偏好設定
+      </div>
+
+      <div class="settings-row" style="font-weight: 600">
+        <span data-i18n="restore_names" data-i18n-title="restore_names_title">還原聊天室與留言區的名稱:</span>
+        <input type="checkbox" id="restoreNamesInput" checked />
+      </div>
+
+      <div class="settings-row">
+        <span data-i18n="max_length">名稱最大長度:</span>
+        <input type="number" id="maxLengthInput" class="settings-input" min="5" max="50" />
+      </div>
+
+      <div class="settings-row">
+        <span data-i18n="ttl_days" data-i18n-title="ttl_days_title">過期時間 (天):</span>
+        <input type="number" id="ttlDaysInput" class="settings-input" min="1" max="365" />
+      </div>
+
+      <div class="settings-row">
+        <span data-i18n="del_days" data-i18n-title="del_days_title">刪除時間 (天):</span>
+        <input type="number" id="deleteDaysInput" class="settings-input" min="7" max="730" />
+      </div>
+
+      <div class="settings-row">
+        <span data-i18n="dual_node" data-i18n-title="dual_node_title">雙節點替換:</span>
+        <input type="checkbox" id="dualNodeInput" checked />
+      </div>
+
+      <div class="settings-row">
+        <span data-i18n="click_copy" data-i18n-title="click_copy_title">點擊複製連結:</span>
+        <input type="checkbox" id="clickToCopyInput" />
+      </div>
+
+      <div class="settings-row">
+        <span data-i18n="local_notes_toggle" data-i18n-title="local_notes_toggle_title">自訂暱稱與備註:</span>
+        <input type="checkbox" id="localNotesInput" checked />
+      </div>
+
+      <div class="settings-row">
+        <span data-i18n="show_log" data-i18n-title="show_log_title">顯示除錯紀錄 (Log):</span>
+        <input type="checkbox" id="debugModeInput" />
+      </div>
+
+      <div class="settings-row">
+        <span data-i18n="fetch_speed" data-i18n-title="speed_title">抓取頻率:</span>
+        <select id="fetchSpeedSelect" class="settings-select">
+          <option value="NORMAL" data-i18n="speed_normal">普通 (預設)</option>
+          <option value="SLOW" data-i18n="speed_slow">慢速 (安全模式)</option>
+        </select>
+      </div>
+
+
+      <div style="border-top: 1px solid var(--border-color, #e0e0e0); margin: 10px 0 6px; padding-top: 8px">
+        <div style="font-weight: bold; margin-bottom: 6px; font-size: 12px" data-i18n="popout_capture_title">
+          🎬 彈出聊天室基礎擷取 (OBS)
+        </div>
+        <div style="margin-bottom: 6px">
+          <div style="font-size: 11px; margin-bottom: 3px" data-i18n="popout_capture_url_label">
+            指定彈出視窗網址 / 影片 ID:
+          </div>
+          <input
+            type="text"
+            id="popoutTargetUrlInput"
+            data-i18n-placeholder="popout_capture_url_placeholder"
+            placeholder="貼上彈出聊天室網址或影片 ID（留空停用）"
+            style="width: 100%; box-sizing: border-box; padding: 4px 6px; font-size: 11px; border: 1px solid var(--border-color, #ccc); border-radius: 4px; background: var(--input-bg, #fff); color: inherit"
+          />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="popout_green_screen">綠幕背景 (色度去背):</span>
+          <input type="checkbox" id="popoutGreenScreenInput" />
+        </div>
+        <div class="settings-row">
+          <span data-i18n="popout_horizontal">橫向聊天室模式:</span>
+          <input type="checkbox" id="popoutHorizontalInput" />
+        </div>
+        <div style="font-size: 10px; opacity: 0.72; line-height: 1.4; margin-top: 4px" data-i18n="popout_capture_hint">
+          僅套用於符合上述網址的彈出聊天室，不影響觀看頁。若需進階樣式客製，可搭配其他自訂 CSS 工具。
+        </div>
+      </div>
+
+      <button id="saveSettingsBtn" class="btn btn-save" data-i18n="save_settings">
+        儲存設定 (需重新整理)
+      </button>
+    </div>
+
+    <div id="fuseContainer" class="fuse-container">
+      <div id="fuseBackendCapsule" class="fuse-capsule normal" title="Loading...">
+        <span class="fuse-icon">⚡</span>
+        <span class="fuse-label" data-i18n="fuse_be_title">Backend</span>
+      </div>
+
+      <div id="fuseFrontendCapsule" class="fuse-capsule normal" title="Loading...">
+        <span class="fuse-icon">🖥️</span>
+        <span class="fuse-label" data-i18n="fuse_fe_title">Frontend</span>
+      </div>
+    </div>
+
+    
+
+    
+
+    <div class="footer-container">
+      <span id="openReadmeBtn" class="footer-link" data-i18n="about_log">📜 關於 & 修改紀錄</span>
+      <span style="margin: 0 5px; color: #ddd">|</span>
+      <span id="openTwitterBtn" class="footer-link" style="color: #1da1f2" data-i18n="report_issue">
+        🐦 回報問題
+      </span>
+    </div>
+
+    <script src="../../js/shared/config.js"></script>
+    <script src="../../js/shared/utils.js"></script>
+    <script src="../../js/shared/locales.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/theme.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>
