@@ -80,17 +80,29 @@
     if (!greenScreen && !horizontal) return "";
 
     const parts = [
-      /* Hide YouTube chat chrome, input box, banners, ticker, and scrollbars for clean OBS capture */
+      /* Hide YouTube chat chrome, welcome/system notices, action buttons, input box, banners, ticker, and scrollbars */
       `yt-live-chat-header-renderer,
       yt-live-chat-message-input-renderer,
-      #input-panel,
-      #panel-pages,
+      yt-live-chat-viewer-engagement-message-renderer,
+      yt-live-chat-mode-change-message-renderer,
+      yt-live-chat-restricted-participation-renderer,
       yt-live-chat-banner-manager,
       yt-live-chat-docked-message-renderer,
+      yt-live-chat-docked-message,
       yt-live-chat-ticker-renderer,
+      ytd-engagement-panel-section-list-renderer,
+      #input-panel,
+      #panel-pages,
+      #separator,
       #ticker,
+      #docked-messages,
       #show-more,
-      #reaction-control-panel-overlay {
+      #reaction-control-panel-overlay,
+      #inline-toast-container,
+      #overlay-toast-container,
+      yt-live-chat-text-message-renderer #menu,
+      yt-live-chat-text-message-renderer #inline-action-button-container,
+      yt-live-chat-text-message-renderer #timestamp {
         display: none !important;
       }
       html, body, #item-scroller, #items {
@@ -108,10 +120,12 @@
       html, body,
       yt-live-chat-app,
       yt-live-chat-renderer,
+      #contents,
       #chat-messages,
       #chat,
       #item-list,
       #item-scroller,
+      #item-offset,
       #items,
       yt-live-chat-item-list-renderer {
         background: #00ff00 !important;
@@ -119,7 +133,7 @@
       }
       yt-live-chat-text-message-renderer {
         background: transparent !important;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.75) !important;
+        ${horizontal ? "" : "text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.75) !important;"}
       }`);
     }
 
@@ -127,8 +141,10 @@
       parts.push(`
       #item-list.yt-live-chat-renderer,
       yt-live-chat-item-list-renderer,
-      #item-scroller.yt-live-chat-item-list-renderer {
+      #item-scroller.yt-live-chat-item-list-renderer,
+      #item-offset.yt-live-chat-item-list-renderer {
         height: 100vh !important;
+        min-height: 100vh !important;
         max-height: 100vh !important;
         overflow: hidden !important;
       }
@@ -138,12 +154,14 @@
         flex-wrap: nowrap !important;
         align-items: center !important;
         justify-content: flex-end !important;
-        gap: 14px !important;
+        gap: 12px !important;
         height: 100vh !important;
         padding: 0 12px !important;
         box-sizing: border-box !important;
         overflow: hidden !important;
+        transform: none !important;
       }
+      /* Fully opaque solid background (#121826) prevents green-screen bleed during OBS chroma key */
       yt-live-chat-text-message-renderer,
       yt-live-chat-paid-message-renderer,
       yt-live-chat-membership-item-renderer {
@@ -153,13 +171,17 @@
         padding: 6px 14px !important;
         margin: 0 !important;
         border-radius: 999px !important;
-        background: rgba(15, 23, 42, 0.82) !important;
+        background: #121826 !important;
+        background-color: #121826 !important;
+        box-shadow: none !important;
         color: #ffffff !important;
+        text-shadow: none !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
       }
       yt-live-chat-text-message-renderer #content,
+      yt-live-chat-text-message-renderer #message-container,
       yt-live-chat-text-message-renderer #message {
         display: inline !important;
         white-space: nowrap !important;
