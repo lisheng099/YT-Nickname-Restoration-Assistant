@@ -3,366 +3,237 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title data-i18n="manual_page_title">YT 暱稱還原助手 - 使用說明</title>
+    <title data-i18n="manual_page_title">觀眾的小本本｜YT 暱稱還原助手 - 使用說明</title>
     <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --text: #0f172a;
+        --muted: #475569;
+        --line: #e2e8f0;
+        --accent: #2563eb;
+        --green: #16a34a;
+        --warn-bg: #fffbeb;
+        --warn-line: #fde68a;
+        --warn-text: #92400e;
+        --info-bg: #eff6ff;
+        --info-line: #bfdbfe;
+        --info-text: #1e40af;
+      }
+      html[data-theme="dark"] {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #0f172a;
+        --text: #f1f5f9;
+        --muted: #cbd5e1;
+        --line: #334155;
+        --accent: #60a5fa;
+        --green: #4ade80;
+        --warn-bg: #422006;
+        --warn-line: #854d0e;
+        --warn-text: #fde047;
+        --info-bg: #172554;
+        --info-line: #1d4ed8;
+        --info-text: #bfdbfe;
+      }
+      * { box-sizing: border-box; }
       body {
-        font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
-        line-height: 1.6;
-        color: #333;
+        font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", sans-serif;
+        line-height: 1.65;
+        color: var(--text);
         margin: 0;
-        padding: 0;
-        background-color: #f9f9f9;
+        padding: 24px 28px 56px;
+        background-color: var(--bg);
+        font-size: 14px;
       }
       .container {
-        max-width: 800px;
-        margin: 40px auto;
-        background: #fff;
-        padding: 40px;
-        border-radius: 8px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-        min-height: 100vh;
+        max-width: 780px;
+        margin: 0 auto;
+        background: var(--surface);
+        padding: 32px 36px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
       }
       h1 {
-        margin-top: 0;
-        color: #1565c0;
-        border-bottom: 2px solid #eee;
-        padding-bottom: 15px;
+        margin: 0 0 18px;
+        font-size: 22px;
+        color: var(--accent);
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
       h2 {
-        margin-top: 35px;
-        color: #2e7d32;
-        font-size: 20px;
-        border-left: 5px solid #2e7d32;
+        margin-top: 30px;
+        margin-bottom: 12px;
+        color: var(--green);
+        font-size: 17px;
+        border-left: 4px solid var(--green);
         padding-left: 10px;
       }
       h3 {
-        margin-top: 25px;
-        color: #555;
-        font-size: 18px;
+        margin-top: 20px;
+        margin-bottom: 8px;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 700;
+      }
+      p, li { margin-bottom: 8px; color: var(--muted); }
+      strong { color: var(--text); }
+      ul, ol { padding-left: 20px; margin-top: 6px; }
+      .tag {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        color: var(--muted);
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
         font-weight: 600;
       }
-      p, li {
-        margin-bottom: 10px;
-      }
-      ul {
-        padding-left: 20px;
-      }
-      code {
-        background: #f0f0f0;
-        padding: 2px 6px;
-        border-radius: 4px;
-        font-family: monospace;
-        color: #d63384;
-      }
-      .tag {
-        background: #e8f5e9;
-        color: #2e7d32;
-        padding: 2px 8px;
-        border-radius: 4px;
-        font-size: 0.6em;
-        vertical-align: middle;
-        margin-left: 8px;
-      }
-      .tech-box {
-        background: #fff3cd;
-        border: 1px solid #ffeeba;
-        color: #856404;
-        padding: 15px;
-        border-radius: 6px;
-        margin-top: 20px;
-        font-size: 0.95em;
-      }
-      .streamer-box {
-        background: #f3e5f5;
-        border: 1px solid #e1bee7;
-        padding: 20px;
-        border-radius: 8px;
-        margin: 20px 0;
-      }
-      .streamer-title {
-        font-weight: bold;
-        color: #6a1b9a;
-        font-size: 1.1em;
-        margin-bottom: 10px;
-        display: block;
-      }
-      .highlight-box {
-        background: #e3f2fd;
-        border: 1px solid #bbdefb;
-        padding: 20px;
-        border-radius: 8px;
-        margin: 20px 0;
-      }
-      .highlight-title {
-        font-weight: bold;
-        color: #0d47a1;
-        font-size: 1.1em;
-        margin-bottom: 10px;
-        display: block;
-      }
       .intro-card {
-        background: #fff3e0;
-        padding: 15px;
-        border-radius: 6px;
-        font-size: 0.95em;
-        border: 1px solid #ffe0b2;
+        background: var(--info-bg);
+        border: 1px solid var(--info-line);
+        color: var(--info-text);
+        padding: 16px 18px;
+        border-radius: 10px;
+        margin-bottom: 18px;
       }
+      .intro-card strong { color: var(--info-text); }
+      .tech-box {
+        background: var(--warn-bg);
+        border: 1px solid var(--warn-line);
+        color: var(--warn-text);
+        padding: 14px 16px;
+        border-radius: 8px;
+        margin-top: 14px;
+        font-size: 13px;
+      }
+      .tech-box strong { color: var(--warn-text); }
       .dot {
         display: inline-block;
         width: 10px;
         height: 10px;
         border-radius: 50%;
-        margin-right: 5px;
+        margin-right: 6px;
         vertical-align: middle;
       }
       .faq-item {
-        margin-bottom: 20px;
+        margin-bottom: 16px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
       }
       .q {
-        font-weight: bold;
-        color: #d84315;
-        margin-bottom: 5px;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 4px;
         display: block;
       }
-      .a {
-        margin-left: 20px;
-        color: #444;
+      .a { color: var(--muted); font-size: 13.5px; }
+      @media (max-width: 640px) {
+        body { padding: 12px; }
+        .container { padding: 20px; }
       }
-      .fuse-card {
-        background-color: #f1f8e9;
-        border: 1px solid #c5e1a5;
-        border-radius: 8px;
-        padding: 15px;
-        margin: 15px 0;
-        display: flex;
-        gap: 15px;
-        align-items: flex-start;
-      }
-      .fuse-icon {
-        font-size: 24px;
-        background: #fff;
-        width: 40px;
-        height: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        flex-shrink: 0;
-      }
-      .fuse-content h4 {
-        margin: 0 0 5px 0;
-        color: #2e7d32;
-        font-size: 1em;
-        font-weight: bold;
-      }
-      .fuse-content p {
-        margin: 0;
-        font-size: 0.95em;
-        color: #555;
-      }
-      .fuse-warning {
-        background-color: #ffebee;
-        border-color: #ef9a9a;
-      }
-      .fuse-warning .fuse-content h4 {
-        color: #c62828;
-      }
-      @media (max-width: 600px) {
-        .container {
-          margin: 0;
-          padding: 20px;
-          border-radius: 0;
-        }
-      }
-      html[data-theme="dark"] body { background-color: #0f172a; color: #e2e8f0; }
-      html[data-theme="dark"] .container { background: #1e293b; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
-      html[data-theme="dark"] h1 { color: #60a5fa; border-bottom-color: #334155; }
-      html[data-theme="dark"] h2 { color: #4ade80; border-left-color: #4ade80; }
-      html[data-theme="dark"] h3 { color: #cbd5e1; }
-      html[data-theme="dark"] code { background: #0f172a; color: #f472b6; }
-      html[data-theme="dark"] .tag { background: #14532d; color: #86efac; }
-      html[data-theme="dark"] .intro-card { background: #292524; border-color: #78350f; color: #fde68a; }
-      html[data-theme="dark"] .tech-box { background: #422006; border-color: #854d0e; color: #fde047; }
-      html[data-theme="dark"] .streamer-box { background: #2e1065; border-color: #6b21a8; color: #e9d5ff; }
-      html[data-theme="dark"] .streamer-title { color: #d8b4fe; }
-      html[data-theme="dark"] .highlight-box { background: #172554; border-color: #1d4ed8; color: #dbeafe; }
-      html[data-theme="dark"] .highlight-title { color: #93c5fd; }
-      html[data-theme="dark"] .fuse-card { background-color: #14532d; border-color: #22c55e; }
-      html[data-theme="dark"] .fuse-icon { background: #0f172a; }
-      html[data-theme="dark"] .fuse-content h4 { color: #86efac; }
-      html[data-theme="dark"] .fuse-content p { color: #cbd5e1; }
-      html[data-theme="dark"] .fuse-warning { background-color: #450a0a; border-color: #ef4444; }
-      html[data-theme="dark"] .fuse-warning .fuse-content h4 { color: #fca5a5; }
-      html[data-theme="dark"] .q { color: #fb923c; }
-      html[data-theme="dark"] .a { color: #cbd5e1; }
     </style>
   </head>
   <body>
     <div class="container">
-      <h1><span data-i18n="app_title">YT 暱稱還原助手</span> <span class="tag" id="manualVersion"></span></h1>
+      <h1>
+        <span data-i18n="app_title">觀眾的小本本｜YT 暱稱還原助手</span>
+        <span class="tag" id="manualVersion"></span>
+      </h1>
 
       <div class="intro-card">
         <strong data-i18n="manual_intro_title">📖 簡介</strong><br />
         <span data-i18n="manual_intro_desc">
-          YT 暱稱還原助手 是一款專為 YouTube 觀眾設計的瀏覽器擴充功能，能在聊天室與留言區自動將 @ID 還原為真實頻道名稱，並支援本機自訂暱稱與備註。
+          觀眾的小本本是一款專為 YouTube 觀眾設計的瀏覽器擴充功能，能在直播聊天室與影片留言區自動將 @Handle 還原為真實頻道名稱，並支援本機自訂暱稱、個人備註與多組設定檔。
         </span>
       </div>
 
       <h2 data-i18n="manual_privacy_title">🛡️ 隱私與運作方式</h2>
       <p data-i18n="manual_privacy_desc">
-        本工具堅持「完全本機運作、隱私優先」，所有查詢動作皆由您的瀏覽器直接向 YouTube 進行，不會上傳任何資料至第三方伺服器。
+        本工具堅持「100% 本機運作、隱私優先」，所有資料皆儲存在您的瀏覽器中，絕不上傳任何資訊至開發者或第三方伺服器。
       </p>
       <ul>
         <li>
           <strong data-i18n="manual_privacy_1_title">直接向 YouTube 查詢：</strong>
-          <span data-i18n="manual_privacy_1_desc">遇到尚未記錄的 @ID 時，會在背景直接查詢對應的 YouTube 頻道公開資訊。</span>
+          <span data-i18n="manual_privacy_1_desc">遇到尚未記錄的 @ID 時，由您的瀏覽器直接查詢 YouTube 公開頻道頁（不附帶登入 Cookie）。</span>
         </li>
         <li>
           <strong data-i18n="manual_privacy_2_title">精簡低流量設計：</strong>
-          <span data-i18n="manual_privacy_2_desc">僅讀取必要的頻道名稱與訂閱資訊，不會載入圖片或影片，將流量與記憶體消耗降至最低。</span>
+          <span data-i18n="manual_privacy_2_desc">僅讀取必要的頻道名稱與訂閱數資訊，不載入圖片或影片，將流量與記憶體消耗降至最低。</span>
         </li>
         <li>
-          <strong data-i18n="manual_privacy_3_title">本機快速快取：</strong>
-          <span data-i18n="manual_privacy_3_desc">查詢過的名稱會保存在您的瀏覽器中（預設 15 天更新、30 天自動清理），不重複查詢。</span>
+          <strong data-i18n="manual_privacy_3_title">本機智慧快取：</strong>
+          <span data-i18n="manual_privacy_3_desc">查詢過的名稱預設保存 15 天並於背景自動更新、超過 30 天未更新自動清理，減少重複查詢。</span>
         </li>
       </ul>
 
       <div class="tech-box">
-        <strong data-i18n="manual_notice_title">⚠️ 注意事項：</strong><br />
-        <span data-i18n="manual_notice_desc">此工具依賴 YouTube 網頁結構運作，若官方改版可能會導致暫時失效。</span>
+        <strong data-i18n="manual_notice_title">⚠️ 注意事項：</strong>
+        <span data-i18n="manual_notice_desc">本工具依賴 YouTube 網頁結構運作，若 YouTube 官方改版可能會導致暫時失效，可隨時透過工具列回報問題。</span>
       </div>
 
-      <h2 data-i18n="manual_features_title">🚀 主要功能與圖示說明</h2>
+      <h2 data-i18n="manual_features_title">🚀 主要功能</h2>
 
-      <h3 data-i18n="manual_local_notes_title">📝 本機自訂暱稱與備註</h3>
+      <h3 data-i18n="manual_local_notes_title">📝 本機自訂暱稱、備註與多組設定檔</h3>
       <p data-i18n="manual_local_notes_desc">
-        在直播聊天室中點擊任一觀眾的名稱，即可開啟本機筆記視窗（可於設定中開關，預設開啟）；頭像維持 YouTube 原本的功能：
+        在直播聊天室（含重播與 YouTube Studio）或影片留言區點擊觀眾名稱，即可開啟專屬筆記視窗；頭像維持 YouTube 原生功能：
       </p>
       <ul>
-        <li data-i18n="manual_local_notes_1">自訂暱稱：為常客設定專屬綽號，聊天室中會以藍色標籤 [暱稱] 顯示在名稱旁。</li>
-        <li data-i18n="manual_local_notes_2">個人備註：自由新增或刪除多則文字備註，有備註時名稱旁會出現 📝，滑鼠移到名稱上即可預覽。</li>
-        <li data-i18n="manual_local_notes_3">完全本機保存：自訂暱稱與備註獨立儲存在您的瀏覽器中，不會上傳，清除頻道名稱快取時也不會遺失。</li>
+        <li data-i18n="manual_local_notes_1">自訂暱稱：直接替換顯示為您好記的綽號（保留會員顏色與自訂聊天室 CSS 樣式），滑鼠移上可看原頻道名。</li>
+        <li data-i18n="manual_local_notes_2">個人備註：自由新增或刪除多則文字備註，有備註時名稱旁會出現 📝，滑鼠懸停即可快速預覽。</li>
+        <li data-i18n="manual_local_notes_3">多組設定檔：支援最多 10 組設定檔（例如日常、工作），可在工具列彈窗或「偏好設定」隨時切換、重新命名或新增，資料彼此獨立。</li>
       </ul>
 
-      <h3 data-i18n="manual_tooltip_title">智慧資訊卡 (Tooltip)</h3>
-      <p data-i18n="manual_tooltip_desc">滑鼠懸停在還原後的名稱上，可查看詳細資訊與訂閱數等級：</p>
-      <ul style="list-style: none; padding-left: 10px">
-        <li>
-          <span class="dot" style="background: #00bfa5"></span>
-          <strong data-i18n="subs_million_color">青色：</strong> <span data-i18n="subs_million">百萬訂閱 (1M+)</span>
-        </li>
-        <li>
-          <span class="dot" style="background: #ffd700"></span>
-          <strong data-i18n="subs_100k_color">金色：</strong> <span data-i18n="subs_100k">十萬訂閱 (100k+)</span>
-        </li>
-        <li>
-          <span class="dot" style="background: #c0c0c0"></span>
-          <strong data-i18n="subs_10k_color">銀色：</strong> <span data-i18n="subs_10k">萬人訂閱 (10k+)</span>
-        </li>
-        <li>
-          <span class="dot" style="background: #cd7f32"></span>
-          <strong data-i18n="subs_1000_color">銅色：</strong> <span data-i18n="subs_1000">1000人訂閱 (1000+)</span>
-        </li>
-        <li>
-          <span class="dot" style="background: #8d6e63"></span>
-          <strong data-i18n="subs_potential_color">褐色：</strong> <span data-i18n="subs_potential">潛力頻道 (500+)</span>
-        </li>
+      <h3 data-i18n="manual_tooltip_title">🏷️ 智慧資訊卡與訂閱等級圓點</h3>
+      <p data-i18n="manual_tooltip_desc">滑鼠移到名稱上可查看完整頻道名、@handle、會員月份與備註，並依頻道訂閱規模顯示不同顏色圓點：</p>
+      <ul style="list-style: none; padding-left: 6px">
+        <li><span class="dot" style="background: #00bfa5"></span><strong data-i18n="subs_million_color">青色：</strong><span data-i18n="subs_million">百萬訂閱 (1M+)</span></li>
+        <li><span class="dot" style="background: #ffd700"></span><strong data-i18n="subs_100k_color">金色：</strong><span data-i18n="subs_100k">十萬訂閱 (100k+)</span></li>
+        <li><span class="dot" style="background: #c0c0c0"></span><strong data-i18n="subs_10k_color">銀色：</strong><span data-i18n="subs_10k">萬人訂閱 (10k+)</span></li>
+        <li><span class="dot" style="background: #cd7f32"></span><strong data-i18n="subs_1000_color">銅色：</strong><span data-i18n="subs_1000">千人訂閱 (1,000+)</span></li>
+        <li><span class="dot" style="background: #8d6e63"></span><strong data-i18n="subs_potential_color">褐色：</strong><span data-i18n="subs_potential">潛力頻道 (500+)</span></li>
       </ul>
 
-      <h2 data-i18n="manual_fuse_section_title">⚡ 系統保險絲機制 (System Fuse)</h2>
-      <p data-i18n="manual_fuse_intro">為了因應 YouTube 改版或異常狀況，本工具內建兩道安全保護機制，必要時會自動暫停以保護您的瀏覽體驗。</p>
-
-      <div class="fuse-card">
-        <div class="fuse-icon">🖥️</div>
-        <div class="fuse-content">
-          <h4 data-i18n="manual_fuse_fe_title">前端保險絲</h4>
-          <p data-i18n="manual_fuse_fe_desc">...</p>
-        </div>
-      </div>
-
-      <div class="fuse-card">
-        <div class="fuse-icon">⚡</div>
-        <div class="fuse-content">
-          <h4 data-i18n="manual_fuse_be_title">後端保險絲</h4>
-          <p data-i18n="manual_fuse_be_desc">...</p>
-        </div>
-      </div>
-
-      <div class="fuse-card fuse-warning">
-        <div class="fuse-icon">🔴</div>
-        <div class="fuse-content">
-          <h4 data-i18n="manual_fuse_action_title">遇到熔斷該怎麼辦？</h4>
-          <p data-i18n="manual_fuse_action_desc">...</p>
-        </div>
-      </div>
-
-      <h3 data-i18n="manual_settings_title">⚙️ 偏好設定與效能優化</h3>
-      <ul style="list-style-type: disc; padding-left: 20px;">
-        <li data-i18n="manual_settings_ttl">過期時間：資料超過此天數後會標記為過期，下次遇到時會嘗試背景更新。</li>
-        <li data-i18n="manual_settings_del">自動刪除：資料超過此天數後會從本機自動移除，釋放空間。</li>
-        <li data-i18n="manual_settings_speed">抓取頻率：提供「普通」與「慢速」模式。若遇到 YouTube 限制，可切換至慢速模式。</li>
+      <h3 data-i18n="manual_settings_title">⚙️ 觀眾資料頁與偏好設定</h3>
+      <ul>
+        <li data-i18n="manual_settings_hub">一站式管理：在左側欄即可切換「觀眾資料」、「偏好設定」與「使用說明」，支援跟隨系統／淺色／暗黑主題與五語系介面。</li>
+        <li data-i18n="manual_settings_manager">觀眾資料頁：整合名稱快取與個人筆記，支援關鍵字搜尋、直接編輯、單筆重抓最新名稱，以及手動輸入 @handle 或頻道網址新增觀眾。</li>
+        <li data-i18n="manual_settings_restore">名稱還原總開關：可隨時一鍵關閉自動抓取與替換（即時生效免重整），單純當作本機自訂暱稱與備註工具使用。</li>
+        <li data-i18n="manual_settings_speed">快取與抓取頻率：可自訂名稱最大長度、快取過期／自動刪除天數，以及「普通」或「慢速 (安全模式)」抓取頻率。</li>
       </ul>
 
-      <h3 data-i18n="manual_force_title">🧪 指定重新抓取 (實驗室)</h3>
-      <p data-i18n="manual_force_desc">
-        在管理頁面中點擊「指定重新抓取」按鈕，可手動輸入 Handle ID (例如 @pewdiepie) 強制忽略快取，立即向 YouTube 查詢最新資料。
-      </p>
-
-      <h2 data-i18n="manual_community_title">🔗 社群分享與協作應用</h2>
-      <div class="streamer-box">
-        <span class="streamer-title" data-i18n="manual_json_title">💡 活用 JSON 檔案建立社群連結</span>
-        <p data-i18n="manual_json_desc">
-          本工具的「匯入/匯出」功能不僅是用於個人備份，更是連結 YouTube 與 Discord 社群的橋樑。
-        </p>
-
-        <p>
-          <strong data-i18n="manual_community_1_title">建立社群共用名單</strong><br />
-          <span data-i18n="manual_community_1_desc">社群管理者或熱心成員可將收集完整的暱稱資料「匯出」為 JSON 檔，並分享至 Discord 伺服器供成員下載。</span>
-        </p>
-
-        <p>
-          <strong data-i18n="manual_community_2_title">強化社群凝聚力 (Discord 引流)</strong><br />
-          <span data-i18n="manual_community_2_desc">新成員匯入名單後，能立即辨識聊天室中的常客與會員，大幅降低陌生感，提升互動體驗。</span>
-        </p>
-      </div>
-
-      <h2 data-i18n="manual_import_title">💾 匯入與匯出教學</h2>
-      <div class="highlight-box">
-        <span class="highlight-title" data-i18n="manual_step_title">操作步驟</span>
-        <ol>
-          <li data-i18n="manual_step_1">點擊瀏覽器右上角的擴充功能圖示。</li>
-          <li data-i18n="manual_step_2">點擊「📋 開啟快取管理頁面」。</li>
-          <li data-i18n="manual_step_3">點擊右上角的 匯入 (Import) 按鈕並選擇檔案。</li>
-          <li>
-            <span data-i18n="manual_step_4">在跳出的視窗中選擇匯入模式：</span>
-            <ul>
-              <li>
-                <strong data-i18n="btn_trust">🛡️ 信任匯入：</strong>
-                <span data-i18n="manual_trust_desc">系統將保留資料的原始時間戳記。但為了確保資料準確性，含有訂閱數的資料仍會被標記為過期並自動重新驗證。</span>
-              </li>
-              <li>
-                <strong data-i18n="btn_safe">⚠️ 安全匯入：</strong>
-                <span data-i18n="manual_safe_desc">系統將把所有資料標記為「過期」，並在背景自動驗證正確性。適合用於來源不明的檔案。</span>
-              </li>
-            </ul>
-          </li>
-        </ol>
-      </div>
+      <h2 data-i18n="manual_import_title">💾 本機 JSON 備份與轉移</h2>
+      <ol>
+        <li data-i18n="manual_backup_1">切換至「觀眾資料」頁並捲動到底部的「備份與清除」區塊。</li>
+        <li data-i18n="manual_backup_2">點擊「匯出」即可下載目前設定檔的自訂暱稱與備註 JSON 備份檔。</li>
+        <li data-i18n="manual_backup_3">換電腦或還原時點擊「合併匯入」，系統會自動與現有資料合併（備註取聯集、較新的自訂暱稱優先），不會覆蓋原有的筆記。</li>
+      </ol>
 
       <h2 data-i18n="manual_faq_title">🛠️ 常見問題 (FAQ)</h2>
 
       <div class="faq-item">
-        <span class="q" data-i18n="manual_q1">Q: 為什麼有些名字顯示虛線底線？</span>
+        <span class="q" data-i18n="manual_q1">Q1：為什麼有些名稱下方有虛線底線？</span>
         <div class="a" data-i18n="manual_a1">
-          A: 代表該資料是從外部匯入或已過期。只要該使用者再次發言，系統就會自動更新，請放心使用。
+          A：表示該筆頻道名稱快取已超過過期天數（預設 15 天）。不影響閱讀，下次該名稱出現在畫面時會在背景自動重新核對更新。
         </div>
       </div>
 
       <div class="faq-item">
-        <span class="q" data-i18n="manual_q4">Q: 出現無法還原或 [OUTPUT NOT AVAILABLE]？</span>
+        <span class="q" data-i18n="manual_q4">Q2：如果名稱暫時沒有還原怎麼辦？</span>
         <div class="a" data-i18n="manual_a4">
-          A: 這是 YouTube 的暫時性限制。請休息 5 分鐘後再試，或在設定中切換為「慢速模式」。
+          A：短時間內查詢大量新帳號可能遇到 YouTube 暫時限制，擴充會自動放慢速度。請稍候幾分鐘再試；若習慣長時間掛台，建議到「偏好設定」將抓取頻率切為「慢速 (安全模式)」。
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <span class="q" data-i18n="manual_q5">Q3：我的自訂暱稱、備註或瀏覽紀錄會被上傳嗎？</span>
+        <div class="a" data-i18n="manual_a5">
+          A：不會。本擴充只會連線到 YouTube 查詢公開頻道名稱；快取、自訂暱稱與備註全部只儲存在您的瀏覽器本機，匯出的 JSON 檔也只存在您自己的電腦中。
         </div>
       </div>
     </div>
