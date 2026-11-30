@@ -78,7 +78,8 @@
     const greenScreen = Boolean(cfg && cfg.greenScreen);
     const horizontal = Boolean(cfg && cfg.horizontal);
     const transparentBubbles = Boolean(cfg && cfg.transparentBubbles);
-    if (!greenScreen && !horizontal) return "";
+    const disableNotePopup = Boolean(cfg && cfg.disableNotePopup);
+    if (!greenScreen && !horizontal && !disableNotePopup) return "";
 
     const parts = [
       /* Hide YouTube chat chrome, welcome/system notices, action buttons, input box, banners, ticker, and scrollbars */
@@ -106,7 +107,21 @@
       yt-live-chat-text-message-renderer #timestamp {
         display: none !important;
       }
-      html, body, #item-scroller, #items {
+      html, body,
+      yt-live-chat-app,
+      yt-live-chat-renderer,
+      #contents,
+      #content-pages,
+      #chat-messages,
+      #chat,
+      #item-list,
+      #item-scroller,
+      #item-offset,
+      #items {
+        border: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
         scrollbar-width: none !important;
       }
       ::-webkit-scrollbar {
@@ -116,12 +131,26 @@
       }`,
     ];
 
+    if (disableNotePopup) {
+      parts.push(`
+      .sm-vn-panel,
+      .sm-local-notes-panel,
+      .sm-vn-dock,
+      #yt-rn-tooltip,
+      .rn-tooltip {
+        display: none !important;
+      }`);
+    }
+
+    const useGreenTextOutline = greenScreen && (!horizontal || transparentBubbles);
+
     if (greenScreen) {
       parts.push(`
       html, body,
       yt-live-chat-app,
       yt-live-chat-renderer,
       #contents,
+      #content-pages,
       #chat-messages,
       #chat,
       #item-list,
@@ -134,16 +163,33 @@
       }
       yt-live-chat-text-message-renderer {
         background: transparent !important;
-        ${horizontal && !transparentBubbles ? "" : "text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000 !important;"}
+        border: 0 !important;
+      }`);
+    }
+
+    if (useGreenTextOutline) {
+      /* Crisp outer stroke behind fill (paint-order: stroke fill) so CJK strokes stay sharp; never apply to owner chip */
+      parts.push(`
+      yt-live-chat-text-message-renderer #message,
+      yt-live-chat-text-message-renderer #author-name:not(.owner) {
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        color: #ffffff !important;
+        -webkit-text-stroke: 3px #000000 !important;
+        paint-order: stroke fill !important;
+        text-shadow: none !important;
+        -webkit-font-smoothing: antialiased !important;
+      }
+      yt-live-chat-text-message-renderer #author-name.owner,
+      yt-live-chat-text-message-renderer #author-name.owner * {
+        -webkit-text-stroke: 0 !important;
+        text-shadow: none !important;
+        font-weight: 600 !important;
       }`);
     }
 
     if (horizontal) {
       const bubbleBg = greenScreen && transparentBubbles ? "#00ff00" : "#121826";
-      const bubbleShadow =
-        greenScreen && transparentBubbles
-          ? "-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000"
-          : "none";
       parts.push(`
       #item-list.yt-live-chat-renderer,
       yt-live-chat-item-list-renderer,
@@ -160,7 +206,7 @@
         flex-wrap: nowrap !important;
         align-items: center !important;
         justify-content: flex-end !important;
-        gap: 12px !important;
+        gap: 14px !important;
         height: 100vh !important;
         padding: 0 12px !important;
         box-sizing: border-box !important;
@@ -173,15 +219,16 @@
       yt-live-chat-membership-item-renderer {
         flex: 0 0 auto !important;
         width: auto !important;
-        max-width: 480px !important;
+        max-width: 520px !important;
         padding: 6px 14px !important;
         margin: 0 !important;
+        border: 0 !important;
         border-radius: 999px !important;
         background: ${bubbleBg} !important;
         background-color: ${bubbleBg} !important;
         box-shadow: none !important;
         color: #ffffff !important;
-        text-shadow: ${bubbleShadow} !important;
+        text-shadow: none !important;
         white-space: nowrap !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
@@ -207,6 +254,7 @@
       greenScreen: Boolean(src.greenScreen),
       horizontal: Boolean(src.horizontal),
       transparentBubbles: Boolean(src.transparentBubbles),
+      disableNotePopup: Boolean(src.disableNotePopup),
     };
   }
 
@@ -215,13 +263,20 @@
     const cfg = normalizePopoutConfig(rawCfg);
     const isTopWindow = window.top === window;
     const active =
-      (cfg.greenScreen || cfg.horizontal) &&
+      (cfg.greenScreen || cfg.horizontal || cfg.disableNotePopup) &&
       matchesPopoutLocation(window.location.href, cfg.targetUrl, { isTopWindow });
 
     const existing = document.getElementById(STYLE_ID);
     if (!active) {
       if (existing) existing.remove();
+      delete document.documentElement.dataset.smPopoutNoPopup;
       return false;
+    }
+
+    if (cfg.disableNotePopup) {
+      document.documentElement.dataset.smPopoutNoPopup = "1";
+    } else {
+      delete document.documentElement.dataset.smPopoutNoPopup;
     }
 
     const css = buildPopoutCss(cfg);

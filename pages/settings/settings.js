@@ -32,6 +32,7 @@
   const greenInput = document.getElementById("popoutGreenScreenInput");
   const horizInput = document.getElementById("popoutHorizontalInput");
   const transInput = document.getElementById("popoutTransparentBubblesInput");
+  const noPopupInput = document.getElementById("popoutDisableNotePopupInput");
 
   const fuseContainer = document.getElementById("fuseContainer");
   const fuseBe = document.getElementById("fuseBackendCapsule");
@@ -126,6 +127,7 @@
       greenInput.checked = Boolean(cfg.greenScreen);
       horizInput.checked = Boolean(cfg.horizontal);
       if (transInput) transInput.checked = Boolean(cfg.transparentBubbles);
+    if (noPopupInput) noPopupInput.checked = Boolean(cfg.disableNotePopup);
     };
     chrome.storage.local.get([POPOUT_STYLE_KEY], (res) => renderPopout(res ? res[POPOUT_STYLE_KEY] : null));
     chrome.storage.onChanged.addListener((changes, area) => {
@@ -141,6 +143,7 @@
           greenScreen: greenInput.checked,
           horizontal: horizInput.checked,
           transparentBubbles: Boolean(transInput && transInput.checked),
+        disableNotePopup: Boolean(noPopupInput && noPopupInput.checked),
         },
       });
     };
@@ -152,6 +155,7 @@
     greenInput.addEventListener("change", savePopout);
     horizInput.addEventListener("change", savePopout);
     if (transInput) transInput.addEventListener("change", savePopout);
+  if (noPopupInput) noPopupInput.addEventListener("change", savePopout);
   }
 
   // Profile switcher with inline editor (no window.prompt)
