@@ -6,7 +6,6 @@
     LOCAL_NOTES_KEY,
     RESTORE_NAMES_KEY,
     FETCH_SPEED_KEY,
-    POPOUT_STYLE_KEY,
     DEFAULT_MAX_LENGTH,
     DEFAULT_TTL_DAYS,
     DEFAULT_DELETE_DAYS,
@@ -28,11 +27,6 @@
   const debugModeInput = document.getElementById("debugModeInput");
   const saveSettingsBtn = document.getElementById("saveSettingsBtn");
 
-  const urlInput = document.getElementById("popoutTargetUrlInput");
-  const greenInput = document.getElementById("popoutGreenScreenInput");
-  const horizInput = document.getElementById("popoutHorizontalInput");
-  const transInput = document.getElementById("popoutTransparentBubblesInput");
-  const noPopupInput = document.getElementById("popoutDisableNotePopupInput");
 
   const fuseContainer = document.getElementById("fuseContainer");
   const fuseBe = document.getElementById("fuseBackendCapsule");
@@ -117,45 +111,6 @@
         },
       );
     });
-  }
-
-  // OBS Popout Basic Capture (instant save + live sync with toolbar popup)
-  if (urlInput && greenInput && horizInput && POPOUT_STYLE_KEY) {
-    const renderPopout = (raw) => {
-      const cfg = raw && typeof raw === "object" ? raw : {};
-      urlInput.value = typeof cfg.targetUrl === "string" ? cfg.targetUrl : "";
-      greenInput.checked = Boolean(cfg.greenScreen);
-      horizInput.checked = Boolean(cfg.horizontal);
-      if (transInput) transInput.checked = Boolean(cfg.transparentBubbles);
-    if (noPopupInput) noPopupInput.checked = Boolean(cfg.disableNotePopup);
-    };
-    chrome.storage.local.get([POPOUT_STYLE_KEY], (res) => renderPopout(res ? res[POPOUT_STYLE_KEY] : null));
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && changes[POPOUT_STYLE_KEY] && document.activeElement !== urlInput) {
-        renderPopout(changes[POPOUT_STYLE_KEY].newValue);
-      }
-    });
-    let timer = null;
-    const savePopout = () => {
-      chrome.storage.local.set({
-        [POPOUT_STYLE_KEY]: {
-          targetUrl: urlInput.value.trim(),
-          greenScreen: greenInput.checked,
-          horizontal: horizInput.checked,
-          transparentBubbles: Boolean(transInput && transInput.checked),
-        disableNotePopup: Boolean(noPopupInput && noPopupInput.checked),
-        },
-      });
-    };
-    urlInput.addEventListener("input", () => {
-      clearTimeout(timer);
-      timer = setTimeout(savePopout, 250);
-    });
-    urlInput.addEventListener("change", savePopout);
-    greenInput.addEventListener("change", savePopout);
-    horizInput.addEventListener("change", savePopout);
-    if (transInput) transInput.addEventListener("change", savePopout);
-  if (noPopupInput) noPopupInput.addEventListener("change", savePopout);
   }
 
   // Profile switcher with inline editor (no window.prompt)

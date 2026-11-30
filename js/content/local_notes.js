@@ -328,7 +328,6 @@
   /** 滑鼠移到名稱上時的提示內容：原名稱、handle、訂閱數、會員月份、備註。 */
   // 自訂暱稱與備註關閉時仍顯示原名稱、訂閱數與會員月份，只是不帶暱稱、備註與操作提示
   function hoverInfo(e) {
-    if (document.documentElement.dataset.smPopoutNoPopup === "1") return null;
     const target = findNameTarget(e);
     if (!target) return null;
     const id = extractIdentity(target.host);
@@ -684,7 +683,6 @@
 
     // 點擊名稱開啟編輯視窗 (捕獲階段，先於 YouTube 與「點擊複製連結」處理)；頭像不再攔截
     function handleNameClick(e) {
-      if (document.documentElement.dataset.smPopoutNoPopup === "1") return;
       if (activePanel && e.target && !activePanel.contains(e.target)) {
         const t = findNameTarget(e);
         if (!t) closePanel();

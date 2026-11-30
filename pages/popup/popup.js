@@ -1,17 +1,12 @@
 // Simplified toolbar popup for Viewer edition (detailed settings live in pages/hub/hub.html#settings).
 (() => {
-  const { LOCAL_NOTES_KEY, RESTORE_NAMES_KEY, POPOUT_STYLE_KEY, FUSE_FE_KEY, FUSE_BE_KEY } = window.AppConfig;
+  const { LOCAL_NOTES_KEY, RESTORE_NAMES_KEY, FUSE_FE_KEY, FUSE_BE_KEY } = window.AppConfig;
 
   const countEl = document.getElementById("countText");
   const notesCountEl = document.getElementById("notesCountText");
   const themeSelect = document.getElementById("themeSelect");
   const restoreInput = document.getElementById("restoreNamesInput");
   const localNotesInput = document.getElementById("localNotesInput");
-  const urlInput = document.getElementById("popoutTargetUrlInput");
-  const greenInput = document.getElementById("popoutGreenScreenInput");
-  const horizInput = document.getElementById("popoutHorizontalInput");
-  const transInput = document.getElementById("popoutTransparentBubblesInput");
-  const noPopupInput = document.getElementById("popoutDisableNotePopupInput");
   const fuseContainer = document.getElementById("fuseContainer");
   const fuseBe = document.getElementById("fuseBackendCapsule");
   const fuseFe = document.getElementById("fuseFrontendCapsule");
@@ -56,40 +51,6 @@
     localNotesInput.addEventListener("change", () => {
       chrome.storage.local.set({ [LOCAL_NOTES_KEY]: localNotesInput.checked });
     });
-  }
-
-  // OBS Popout Basic Capture (instant save)
-  if (urlInput && greenInput && horizInput && POPOUT_STYLE_KEY) {
-    const renderPopout = (raw) => {
-      const cfg = raw && typeof raw === "object" ? raw : {};
-      urlInput.value = typeof cfg.targetUrl === "string" ? cfg.targetUrl : "";
-      greenInput.checked = Boolean(cfg.greenScreen);
-      horizInput.checked = Boolean(cfg.horizontal);
-      if (transInput) transInput.checked = Boolean(cfg.transparentBubbles);
-    if (noPopupInput) noPopupInput.checked = Boolean(cfg.disableNotePopup);
-    };
-    chrome.storage.local.get([POPOUT_STYLE_KEY], (res) => renderPopout(res ? res[POPOUT_STYLE_KEY] : null));
-    let timer = null;
-    const savePopout = () => {
-      chrome.storage.local.set({
-        [POPOUT_STYLE_KEY]: {
-          targetUrl: urlInput.value.trim(),
-          greenScreen: greenInput.checked,
-          horizontal: horizInput.checked,
-          transparentBubbles: Boolean(transInput && transInput.checked),
-        disableNotePopup: Boolean(noPopupInput && noPopupInput.checked),
-        },
-      });
-    };
-    urlInput.addEventListener("input", () => {
-      clearTimeout(timer);
-      timer = setTimeout(savePopout, 250);
-    });
-    urlInput.addEventListener("change", savePopout);
-    greenInput.addEventListener("change", savePopout);
-    horizInput.addEventListener("change", savePopout);
-    if (transInput) transInput.addEventListener("change", savePopout);
-  if (noPopupInput) noPopupInput.addEventListener("change", savePopout);
   }
 
   // Profile switcher with inline editor (no window.prompt to avoid popup closing / warnings)
