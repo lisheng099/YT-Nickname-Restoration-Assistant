@@ -27,20 +27,50 @@ chrome.runtime.onInstalled.addListener((details) => {
   }
 });
 
+// 會清除、覆寫或列出全部資料的訊息只接受擴充自己的頁面 (後台、設定、彈出視窗)；
+// YouTube 頁面上的 content script 用不到這些，多一層保護
+const PAGE_ONLY_MESSAGES = new Set([
+  "CACHE_CLEAR",
+  "CACHE_CLEAR_MEM",
+  "NOTES_CLEAR",
+  "NOTES_LIST",
+  "NOTES_DELETE",
+  "NOTES_IMPORT",
+  "NOTES_PROFILE_SWITCH",
+  "NOTES_PROFILE_RENAME",
+  "NOTES_PROFILE_ADD",
+]);
+
+function fromExtensionPage(sender) {
+  return !!sender && typeof sender.url === "string" && sender.url.startsWith(chrome.runtime.getURL(""));
+}
+
+// 非同步處理出錯時也一定回覆，呼叫端才不會只收到「message port closed」
+function answer(promise, sendResponse, onError) {
+  promise.then(sendResponse, (e) => {
+    console.warn("[Background]", e);
+    sendResponse(onError((e && e.message) || "error"));
+  });
+  return true;
+}
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (!request || typeof request.type !== "string") return false;
+  if (PAGE_ONLY_MESSAGES.has(request.type) && !fromExtensionPage(sender)) {
+    sendResponse({ success: false, ok: false, error: "forbidden" });
+    return false;
+  }
+
   if (request.type === "CACHE_GET") {
-    handleCacheGet(request.handle, sendResponse);
-    return true;
+    return answer(lookupCache(request.handle), sendResponse, () => null);
   }
 
   if (request.type === "CACHE_CLEAR") {
-    BgCache.clear().then(() => sendResponse({ success: true }));
-    return true;
+    return answer(BgCache.clear().then(() => ({ success: true })), sendResponse, (error) => ({ success: false, error }));
   }
 
   if (request.type === "GET_CACHE_COUNT") {
-    BgCache.getCount().then((count) => sendResponse({ count }));
-    return true;
+    return answer(BgCache.getCount().then((count) => ({ count })), sendResponse, () => ({ count: 0 }));
   }
 
   if (request.type === "CACHE_INVALIDATE") {
@@ -61,33 +91,27 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   if (request.type === "NOTES_LOOKUP") {
-    BgNotes.lookup(request.ids).then((res) => sendResponse(res));
-    return true;
+    return answer(BgNotes.lookup(request.ids), sendResponse, (error) => ({ success: false, error }));
   }
 
   if (request.type === "NOTES_SAVE") {
-    BgNotes.save(request.identity, request.patch).then((res) => sendResponse(res));
-    return true;
+    return answer(BgNotes.save(request.identity, request.patch), sendResponse, (error) => ({ success: false, error }));
   }
 
   if (request.type === "NOTES_COUNT") {
-    BgNotes.getCount().then((count) => sendResponse({ count }));
-    return true;
+    return answer(BgNotes.getCount().then((count) => ({ count })), sendResponse, () => ({ count: 0 }));
   }
 
   if (request.type === "NOTES_CLEAR") {
-    BgNotes.clear().then(() => sendResponse({ success: true }));
-    return true;
+    return answer(BgNotes.clear().then(() => ({ success: true })), sendResponse, (error) => ({ success: false, error }));
   }
 
   if (request.type === "NOTES_LIST") {
-    BgNotes.getAll().then((records) => sendResponse({ records }));
-    return true;
+    return answer(BgNotes.getAll().then((records) => ({ records })), sendResponse, (error) => ({ records: [], error }));
   }
 
   if (request.type === "NOTES_DELETE") {
-    BgNotes.remove(request.key).then((res) => sendResponse(res));
-    return true;
+    return answer(BgNotes.remove(request.key), sendResponse, (error) => ({ success: false, error }));
   }
 
   if (request.type === "OPEN_MANAGER") {
@@ -100,13 +124,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 
   if (request.type === "NOTES_IMPORT") {
-    BgNotes.importRecords(request.records).then((res) => sendResponse(res));
-    return true;
+    return answer(BgNotes.importRecords(request.records), sendResponse, (error) => ({ success: false, error }));
   }
 
   if (request.type === "NOTES_PROFILES_GET") {
-    BgNotes.getProfiles().then((res) => sendResponse({ ok: true, ...res }));
-    return true;
+    return answer(BgNotes.getProfiles().then((res) => ({ ok: true, ...res })), sendResponse, (error) => ({ ok: false, error }));
   }
 
   if (request.type === "NOTES_PROFILE_SWITCH") {
@@ -135,18 +157,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
   if (request.type === "RESOLVE_CHANNEL_INFO") {
     const tabId = sender.tab ? sender.tab.id : null;
-    handleResolveChannelInfo(request.handle, request.ttlMs, tabId, request).then((result) =>
-      sendResponse(result)
-    );
-    return true;
+    return answer(handleResolveChannelInfo(request.handle, request.ttlMs, tabId, request), sendResponse, (error) => ({ success: false, error }));
   }
 
   if (request.type === "FETCH_CHANNEL_INFO") {
     const tabId = sender.tab ? sender.tab.id : null;
-    resolveChannelInfo(request.handle, request.priority, request.refresh, tabId).then(
-      (result) => sendResponse(result)
-    );
-    return true;
+    return answer(resolveChannelInfo(request.handle, request.priority, request.refresh, tabId), sendResponse, (error) => ({ success: false, error }));
   }
 
   if (request.type === "RESET_BURST_QUOTA") {
@@ -190,10 +206,6 @@ async function lookupCache(handle) {
   }
 
   return (await BgCache.get(handle)) || null;
-}
-
-async function handleCacheGet(handle, sendResponse) {
-  sendResponse(await lookupCache(handle));
 }
 
 // options.cacheOnly: 只查快取，未命中回傳 { miss: true } (頁面端再依畫面位置決定何時抓取)

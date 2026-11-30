@@ -342,7 +342,9 @@ class PageScanner {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["href", "id", "class", "data-rn-cid"],
+      // no "class": YouTube changes classes all the time (player, buttons, hover), and none of the targets
+      // becomes one through a class change; new targets arrive as added nodes or an id/href change
+      attributeFilter: ["href", "id", "data-rn-cid"],
     });
   }
 

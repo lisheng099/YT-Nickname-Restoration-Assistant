@@ -27,6 +27,10 @@
   let scanTimer = null;
   let introSeen = true; // 讀到 storage 之前先當作看過，避免重複顯示
 
+  // 主播版：自己頻道 (與 YouTube Studio) 用主播的面板 viewer_notes.js，其他頻道用這個觀眾版面板，
+  // 由 js/content/own_channel.js 提供 window.SmLocalNotesGate；觀眾版沒有這個函式，永遠使用這個面板
+  const gateOpen = () => typeof window.SmLocalNotesGate !== "function" || window.SmLocalNotesGate() === true;
+
   function ensureStyles() {
     if (document.getElementById(STYLE_ID)) return;
     const style = document.createElement("style");
@@ -328,6 +332,7 @@
   /** 滑鼠移到名稱上時的提示內容：原名稱、handle、訂閱數、會員月份、備註。 */
   // 自訂暱稱與備註關閉時仍顯示原名稱、訂閱數與會員月份，只是不帶暱稱、備註與操作提示
   function hoverInfo(e) {
+    if (!gateOpen()) return null;
     const target = findNameTarget(e);
     if (!target) return null;
     const id = extractIdentity(target.host);
@@ -664,7 +669,7 @@
   }
 
   function queueHost(host) {
-    if (!isEnabled) return;
+    if (!isEnabled || !gateOpen()) return;
     if (!host || !host.matches || !host.matches(HOST_SELECTOR)) return;
     pendingHosts.add(host);
     if (!scanTimer) scanTimer = setTimeout(flushHosts, 80);
@@ -687,7 +692,7 @@
         const t = findNameTarget(e);
         if (!t) closePanel();
       }
-      if (!isEnabled) return;
+      if (!isEnabled || !gateOpen()) return;
       const target = findNameTarget(e);
       if (!target) return;
       e.preventDefault();
@@ -698,6 +703,15 @@
     }
 
     document.addEventListener("click", handleNameClick, true);
+    // 主播版：頁面換成別的頻道 (或從別的頻道換回自己頻道) 時，開或關這個面板
+    document.addEventListener("sm-own-channel-change", () => {
+      if (!gateOpen()) {
+        closePanel();
+        clearAllUI();
+      } else if (isEnabled) {
+        scanAll();
+      }
+    });
     if (typeof TooltipManager !== "undefined") TooltipManager.addHoverProvider(hoverInfo);
 
     document.addEventListener("keydown", (e) => {
