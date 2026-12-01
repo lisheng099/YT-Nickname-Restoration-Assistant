@@ -17,9 +17,6 @@ const els = {
   addBtn: document.getElementById("addBtn"),
   refreshBtn: document.getElementById("refreshBtn"),
   pagination: document.getElementById("paginationControl"),
-  prevBtn: document.getElementById("prevBtn"),
-  nextBtn: document.getElementById("nextBtn"),
-  pageInfo: document.getElementById("pageInfo"),
   sortHeaders: document.querySelectorAll("th.sortable"),
   selectAll: document.getElementById("selectAll"),
   batchActions: document.getElementById("batchActions"),
@@ -51,11 +48,18 @@ const els = {
   editNoteCloseBtn: document.getElementById("editNoteCloseBtn"),
 };
 
-const ITEMS_PER_PAGE = 20;
 let cacheList = [];
 let noteRecords = [];
 let rows = [];
-let currentPage = 1;
+// shared pager (js/shared/pager.js), same one the creator edition uses; page size remembered per browser
+const pager = SmPager.create(els.pagination, {
+  size: 20,
+  storageKey: "rn_manager_page_size",
+  buttonClass: "btn btn-sm",
+  infoClass: "page-info",
+  selectClass: "theme-select",
+  onChange: () => renderList(),
+});
 let sortConfig = { key: "recent", direction: "desc" };
 let pendingImportData = null;
 
@@ -129,16 +133,12 @@ function renderList() {
   );
 
   const totalItems = filtered.length;
-  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE) || 1;
-  if (currentPage > totalPages) currentPage = totalPages;
-  if (currentPage < 1) currentPage = 1;
-  const pageItems = filtered.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE);
+  const pageItems = pager.slice(filtered);
 
   if (totalItems === 0) {
     els.tableWrapper.style.display = "none";
     els.emptyState.style.display = "flex";
     els.emptyState.textContent = term || els.filter.value !== "all" ? I18n.t("empty_search_result") : I18n.t("people_empty");
-    els.pagination.style.display = "none";
     updateSortUI();
     return;
   }
@@ -255,7 +255,6 @@ function renderList() {
   }
 
   els.listBody.replaceChildren(fragment);
-  updatePaginationUI(totalPages, totalItems);
   updateSortUI();
 }
 
@@ -352,16 +351,6 @@ function updateSortUI() {
     th.classList.remove("sort-asc", "sort-desc");
     if (th.dataset.sort === sortConfig.key) th.classList.add(`sort-${sortConfig.direction}`);
   });
-}
-function updatePaginationUI(totalPages, totalItems) {
-  if (totalItems <= ITEMS_PER_PAGE) {
-    els.pagination.style.display = "none";
-    return;
-  }
-  els.pagination.style.display = "flex";
-  els.pageInfo.textContent = `${currentPage} / ${totalPages}`;
-  els.prevBtn.disabled = currentPage === 1;
-  els.nextBtn.disabled = currentPage === totalPages;
 }
 
 // ==================== 編輯 / 新增視窗 ====================
@@ -613,22 +602,12 @@ let searchTimeout;
 els.search.oninput = () => {
   clearTimeout(searchTimeout);
   searchTimeout = setTimeout(() => {
-    currentPage = 1;
+    pager.reset();
     renderList();
   }, 250);
 };
 els.filter.onchange = () => {
-  currentPage = 1;
-  renderList();
-};
-els.prevBtn.onclick = () => {
-  if (currentPage > 1) {
-    currentPage--;
-    renderList();
-  }
-};
-els.nextBtn.onclick = () => {
-  currentPage++;
+  pager.reset();
   renderList();
 };
 
@@ -703,6 +682,7 @@ if (chrome.storage && chrome.storage.onChanged) {
 (async () => {
   await I18n.init();
   I18n.render();
+  pager.relabel();
   if (window.ThemeManager) {
     const mode = await window.ThemeManager.init();
     if (els.themeSelect) els.themeSelect.value = mode;
