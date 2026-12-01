@@ -21,7 +21,6 @@ const els = {
   selectAll: document.getElementById("selectAll"),
   batchActions: document.getElementById("batchActions"),
   batchDeleteBtn: document.getElementById("batchDeleteBtn"),
-  batchExpireBtn: document.getElementById("batchExpireBtn"),
 
   // 名稱快取清除
   clearBtn: document.getElementById("clearBtn"),
@@ -61,7 +60,6 @@ const pager = SmPager.create(els.pagination, {
   onChange: () => renderList(),
 });
 let sortConfig = { key: "recent", direction: "desc" };
-let pendingImportData = null;
 
 // 編輯中的對象：{ identity: { channelId, handle }, record, label }；新增模式下 identity 可能為 null
 let editing = null;
@@ -234,14 +232,6 @@ function renderList() {
       tdAction.appendChild(refetchBtn);
     }
     if (row.inCache) {
-      if (!row.isExpired) {
-        const expBtn = document.createElement("button");
-        expBtn.className = "btn btn-sm btn-warning expire-btn";
-        expBtn.textContent = I18n.t("btn_expire");
-        expBtn.title = I18n.t("people_expire_title");
-        expBtn.onclick = () => expireItem(row.cacheId);
-        tdAction.appendChild(expBtn);
-      }
       const delBtn = document.createElement("button");
       delBtn.className = "btn btn-sm btn-danger del-btn";
       delBtn.textContent = I18n.t("people_delete_cache");
@@ -299,22 +289,11 @@ async function deleteItem(id) {
   await DataManager.deleteItems(id);
   loadAll();
 }
-async function expireItem(id) {
-  await DataManager.expireItems(id);
-  loadAll();
-}
 async function batchDelete() {
   const ids = getCheckedIds();
   if (ids.length === 0) return;
   if (confirm(I18n.t("confirm_delete_batch", { count: ids.length }))) {
     await DataManager.deleteItems(ids);
-    loadAll();
-  }
-}
-async function batchExpire() {
-  const ids = getCheckedIds();
-  if (ids.length > 0) {
-    await DataManager.expireItems(ids);
     loadAll();
   }
 }
@@ -332,9 +311,7 @@ function updateBatchState() {
   els.batchActions.style.display = count > 0 ? "inline-flex" : "none";
   if (count > 0) {
     els.batchDeleteBtn.textContent = `${I18n.t("batch_delete")} (${count})`;
-    els.batchExpireBtn.textContent = `${I18n.t("batch_expire")} (${count})`;
     els.batchDeleteBtn.style.padding = "5px 10px";
-    els.batchExpireBtn.style.padding = "5px 10px";
   }
 }
 function handleSort(key) {
@@ -593,7 +570,6 @@ els.selectAll.onchange = (e) => {
   updateBatchState();
 };
 els.batchDeleteBtn.onclick = batchDelete;
-els.batchExpireBtn.onclick = batchExpire;
 els.clearBtn.onclick = clearAllData;
 els.refreshBtn.onclick = loadAll;
 els.addBtn.onclick = openAddModal;
@@ -655,7 +631,6 @@ document.addEventListener("keydown", (e) => {
 
 function isBusy() {
   return (
-    els.modal.classList.contains("active") ||
     els.noteEditModal.classList.contains("active") ||
     document.querySelectorAll(".row-check:checked").length > 0
   );

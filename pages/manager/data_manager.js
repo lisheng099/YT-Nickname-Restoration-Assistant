@@ -106,35 +106,6 @@ const DataManager = {
     chrome.runtime.sendMessage({ type: "CACHE_INVALIDATE", handles: idArray });
   },
 
-  async expireItems(ids) {
-    const idArray = Array.isArray(ids) ? ids : [ids];
-    if (idArray.length === 0) return;
-
-    // 取得當前設定的 TTL 天數
-    const settings = await this._getSettings();
-    const ttlMs = daysToMs(settings.ttlDays);
-
-    // 設定為：「現在時間」 減去 「TTL」 再多減 10 分鐘
-    // 意義：這筆資料在 10 分鐘前「剛好過期」。
-    // 結果：isExpired = true, 但距離 deleteDays (通常30天) 還很遠，不會被刪除。
-    const forcedExpiredTs = Date.now() - ttlMs - 10 * 60 * 1000;
-
-    const tasks = idArray.map((id) => {
-      return idbKeyval.update(id, (val) => {
-        if (!val) return undefined;
-
-        // 處理舊資料格式 (如果存的是純字串)
-        if (typeof val === "string")
-          return { name: val, subs: 0, ts: forcedExpiredTs };
-
-        // 更新時間戳記
-        return { ...val, ts: forcedExpiredTs };
-      });
-    });
-    await Promise.all(tasks);
-    chrome.runtime.sendMessage({ type: "CACHE_INVALIDATE", handles: idArray });
-  },
-
   async clearAll() {
     await idbKeyval.clear();
     chrome.runtime.sendMessage({ type: "CACHE_CLEAR_MEM" });
