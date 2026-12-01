@@ -254,7 +254,20 @@ const I18nLocales = {
     "people_not_cached": "未快取",
     "people_delete_cache_title": "刪除名稱快取（不影響暱稱與備註）",
     "people_save_failed": "儲存失敗，請重新整理頁面後再試",
-    "people_delete_cache": "刪除快取"
+    "people_delete_cache": "刪除快取",
+    "hub_page_title": "觀眾的小本本｜YT 暱稱還原助手",
+    "profile_default_1": "設定檔 1（日常）",
+    "profile_default_2": "設定檔 2（工作）",
+    "profile_default_3": "設定檔 3",
+    "profile_new_n": "設定檔 {n}",
+    "set_page_title": "偏好設定 — 觀眾的小本本",
+    "rf_yt_status": "YouTube 回應 {status}",
+    "rp_no_watch_data": "讀不到影片頁面的資料",
+    "rp_unplayable": "影片目前無法播放（{status}）",
+    "rp_no_chat_panel": "YouTube 沒有提供這部影片的聊天室（影片頁和 next 都沒有）：可能這場直播關閉了聊天室或聊天重播，或直播結束後重播還在處理中",
+    "rp_no_replay": "讀不到聊天重播：{why}。",
+    "rp_live_not_replay": "這是直播中的聊天室或聊天重播尚未產生，請直播結束後再試，直播中請用自動上傳。",
+    "rp_replay_status": "讀取聊天重播時 YouTube 回應 {status}"
   },
   "zh-CN": {
     "app_title": "观众的小本本",
@@ -506,7 +519,20 @@ const I18nLocales = {
     "people_not_cached": "未缓存",
     "people_delete_cache_title": "删除名称缓存（不影响昵称与备注）",
     "people_save_failed": "保存失败，请刷新页面后重试",
-    "people_delete_cache": "删除缓存"
+    "people_delete_cache": "删除缓存",
+    "hub_page_title": "观众的小本本｜YT 昵称还原助手",
+    "profile_default_1": "配置文件 1（日常）",
+    "profile_default_2": "配置文件 2（工作）",
+    "profile_default_3": "配置文件 3",
+    "profile_new_n": "配置文件 {n}",
+    "set_page_title": "偏好设置 — 观众的小本本",
+    "rf_yt_status": "YouTube 返回 {status}",
+    "rp_no_watch_data": "读不到视频页面的数据",
+    "rp_unplayable": "视频目前无法播放（{status}）",
+    "rp_no_chat_panel": "YouTube 没有提供这个视频的聊天室（视频页和 next 都没有）：可能这场直播关闭了聊天室或聊天重播，或直播结束后重播还在处理中",
+    "rp_no_replay": "读不到聊天重播：{why}。",
+    "rp_live_not_replay": "这是直播中的聊天室或聊天重播尚未生成，请直播结束后再试，直播中请用自动上传。",
+    "rp_replay_status": "读取聊天重播时 YouTube 返回 {status}"
   },
   "en": {
     "app_title": "Viewer's Memo",
@@ -758,7 +784,20 @@ const I18nLocales = {
     "people_not_cached": "Not cached",
     "people_delete_cache_title": "Delete the cached name (nickname & notes are kept)",
     "people_save_failed": "Could not save. Reload the page and try again.",
-    "people_delete_cache": "Delete cache"
+    "people_delete_cache": "Delete cache",
+    "hub_page_title": "Viewer's Memo｜YT Nickname Restorer",
+    "profile_default_1": "Profile 1 (Daily)",
+    "profile_default_2": "Profile 2 (Work)",
+    "profile_default_3": "Profile 3",
+    "profile_new_n": "Profile {n}",
+    "set_page_title": "Preferences — Viewer's Memo",
+    "rf_yt_status": "YouTube answered {status}",
+    "rp_no_watch_data": "can't read the video page data",
+    "rp_unplayable": "the video can't be played right now ({status})",
+    "rp_no_chat_panel": "YouTube offers no chat for this video (neither the video page nor next has one): the stream may have chat or chat replay turned off, or the replay is still processing after the stream",
+    "rp_no_replay": "Can't read the chat replay: {why}.",
+    "rp_live_not_replay": "This is a live chat or the chat replay isn't ready yet. Try again after the stream; during a stream use automatic upload.",
+    "rp_replay_status": "YouTube answered {status} while reading the chat replay"
   },
   "ja": {
     "app_title": "視聴者のメモ帳",
@@ -1010,7 +1049,20 @@ const I18nLocales = {
     "people_not_cached": "未キャッシュ",
     "people_delete_cache_title": "名前キャッシュを削除（あだ名・メモは残ります）",
     "people_save_failed": "保存できませんでした。ページを再読み込みしてもう一度お試しください",
-    "people_delete_cache": "キャッシュ削除"
+    "people_delete_cache": "キャッシュ削除",
+    "hub_page_title": "視聴者のメモ帳｜YT ニックネーム復元アシスタント",
+    "profile_default_1": "プロファイル 1（日常）",
+    "profile_default_2": "プロファイル 2（仕事）",
+    "profile_default_3": "プロファイル 3",
+    "profile_new_n": "プロファイル {n}",
+    "set_page_title": "環境設定 — 視聴者のメモ帳",
+    "rf_yt_status": "YouTube の応答 {status}",
+    "rp_no_watch_data": "動画ページのデータを読み取れません",
+    "rp_unplayable": "動画は現在再生できません（{status}）",
+    "rp_no_chat_panel": "YouTube はこの動画のチャットを提供していません（動画ページにも next にもありません）。配信でチャットやチャットのリプレイがオフになっているか、配信終了後のリプレイがまだ処理中の可能性があります",
+    "rp_no_replay": "チャットのリプレイを読み取れません：{why}。",
+    "rp_live_not_replay": "ライブ中のチャットか、チャットのリプレイがまだ作成されていません。配信終了後にもう一度お試しください。配信中は自動アップロードを使ってください。",
+    "rp_replay_status": "チャットのリプレイ読み込み中に YouTube が {status} を返しました"
   },
   "ko": {
     "app_title": "시청자 메모장",
@@ -1262,6 +1314,19 @@ const I18nLocales = {
     "people_not_cached": "캐시 없음",
     "people_delete_cache_title": "이름 캐시 삭제 (별명·메모는 유지됨)",
     "people_save_failed": "저장하지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해 주세요",
-    "people_delete_cache": "캐시 삭제"
+    "people_delete_cache": "캐시 삭제",
+    "hub_page_title": "시청자 메모장｜YT 닉네임 복원 도우미",
+    "profile_default_1": "프로필 1 (일상)",
+    "profile_default_2": "프로필 2 (업무)",
+    "profile_default_3": "프로필 3",
+    "profile_new_n": "프로필 {n}",
+    "set_page_title": "환경설정 — 시청자 메모장",
+    "rf_yt_status": "YouTube 응답 {status}",
+    "rp_no_watch_data": "영상 페이지 데이터를 읽을 수 없습니다",
+    "rp_unplayable": "영상을 지금 재생할 수 없습니다({status})",
+    "rp_no_chat_panel": "YouTube가 이 영상의 채팅을 제공하지 않습니다(영상 페이지와 next 모두 없음). 방송에서 채팅이나 채팅 다시보기가 꺼져 있거나 방송 종료 후 다시보기가 아직 처리 중일 수 있습니다",
+    "rp_no_replay": "채팅 다시보기를 읽을 수 없습니다: {why}.",
+    "rp_live_not_replay": "라이브 중인 채팅이거나 채팅 다시보기가 아직 만들어지지 않았습니다. 방송이 끝난 뒤 다시 시도하고, 방송 중에는 자동 업로드를 사용하세요.",
+    "rp_replay_status": "채팅 다시보기를 읽는 중 YouTube 응답 {status}"
   }
 };

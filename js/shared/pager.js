@@ -17,17 +17,14 @@
     return { page: p, pages, start: p * s, end: Math.min(t, (p + 1) * s) };
   }
 
-  function label(key, fallback, params) {
+  function label(key, params) {
     try {
       const I = root.I18n;
-      if (I && typeof I.t === "function") {
-        const v = I.t(key, params);
-        if (v && v !== key) return v;
-      }
+      if (I && typeof I.t === "function") return I.t(key, params);
     } catch {
       /* no translations on this page */
     }
-    return params ? fallback.replace(/\{(\w+)\}/g, (_m, k) => String(params[k])) : fallback;
+    return key;
   }
 
   function readSize(storageKey, sizes, fallback) {
@@ -53,33 +50,35 @@
 
     mount.classList.add("sm-pager");
     mount.setAttribute("role", "navigation");
-    mount.setAttribute("aria-label", label("page_nav", "分頁"));
+    mount.setAttribute("aria-label", label("page_nav"));
     mount.style.cssText +=
       ";display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:10px;";
 
     const prev = doc.createElement("button");
     prev.type = "button";
     prev.className = btnClass;
+    prev.dataset.pager = "prev";
     const info = doc.createElement("span");
     info.className = opts.infoClass || "muted";
     info.setAttribute("aria-live", "polite");
     const next = doc.createElement("button");
     next.type = "button";
     next.className = btnClass;
+    next.dataset.pager = "next";
     const select = doc.createElement("select");
     select.className = opts.selectClass || "";
     select.style.width = "auto";
     mount.replaceChildren(prev, info, next, select);
 
     function drawLabels() {
-      prev.textContent = label("prev_page", "上一頁");
-      next.textContent = label("next_page", "下一頁");
-      select.setAttribute("aria-label", label("page_size_label", "每頁筆數"));
+      prev.textContent = label("prev_page");
+      next.textContent = label("next_page");
+      select.setAttribute("aria-label", label("page_size_label"));
       select.replaceChildren(
         ...sizes.map((n) => {
           const o = doc.createElement("option");
           o.value = String(n);
-          o.textContent = label("page_size", "每頁 {n} 筆", { n });
+          o.textContent = label("page_size", { n });
           return o;
         }),
       );

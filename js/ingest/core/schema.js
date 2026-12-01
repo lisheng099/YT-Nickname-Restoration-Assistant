@@ -20,6 +20,8 @@
  *   timestamp: string|null,     ISO 8601
  *   offsetSec: number|null,     seconds from the start of a replay, null for live messages
  *   images: [{ url, alt }]      emotes / stickers whose url passed isAllowedImageUrl
+ *   authorPhoto: string,        avatar url that passed isAllowedImageUrl, "" when none / not allowed
+ *   authorType: "owner"|"moderator"|"member"|""   "member" when not given but isMember is true
  * }
  *
  * ViewerCandidate { platform, id, name, handle, channelId }  channelId is set only for YouTube UC... ids.
@@ -27,6 +29,7 @@
 (function (root) {
   const PLATFORMS = ["youtube", "twitch"];
   const KINDS = ["text", "paid", "sticker", "membership", "gift", "bits", "sub", "subgift", "raid"];
+  const AUTHOR_TYPES = ["owner", "moderator", "member"];
   const LIMITS = { MESSAGE: 1000, NAME: 100, ID: 128, IMAGES: 20, ALT: 100 };
   const CHANNEL_ID = /^UC[A-Za-z0-9_-]{22}$/;
 
@@ -77,6 +80,7 @@
       if (images.length >= LIMITS.IMAGES) break;
       if (img && isAllowedImageUrl(img.url)) images.push({ url: img.url, alt: str(img.alt, LIMITS.ALT) });
     }
+    const isMember = !!raw.isMember;
     const offset = raw.offsetSec === null || raw.offsetSec === undefined ? null : Number(raw.offsetSec);
     return {
       platform: raw.platform,
@@ -89,11 +93,13 @@
       amount: nonNegative(raw.amount),
       amountText: str(raw.amountText, LIMITS.NAME) || null,
       currency: /^[A-Za-z]{3}$/.test(raw.currency || "") ? raw.currency.toUpperCase() : null,
-      isMember: !!raw.isMember,
+      isMember,
       memberMonths: Math.floor(nonNegative(raw.memberMonths)),
       timestamp: isoOrNull(raw.timestamp),
       offsetSec: Number.isFinite(offset) && offset >= 0 ? Math.floor(offset) : null,
       images,
+      authorPhoto: isAllowedImageUrl(raw.authorPhoto) ? raw.authorPhoto : "",
+      authorType: AUTHOR_TYPES.includes(raw.authorType) ? raw.authorType : isMember ? "member" : "",
     };
   }
 
@@ -133,6 +139,9 @@
       memberMonths: m.member_months,
       timestamp: m.timestamp,
       offsetSec: m.offset_sec,
+      images: m.images,
+      authorPhoto: m.author_photo,
+      authorType: m.author_type,
     });
   }
 

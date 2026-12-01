@@ -20,9 +20,11 @@
     const base = d.base || "";
     const maxPages = d.maxPages || MAX_PAGES;
     const clientContext = (cfg) => ({ client: { clientName: "WEB", clientVersion: cfg.clientVersion, hl: d.hl || "en" } });
+    // user-facing errors go through the page's I18n when it is loaded (content scripts); the key otherwise
+    const tr = (key, params) => (typeof I18n !== "undefined" && I18n ? I18n.t(key, params) : key);
     const getText = async (path) => {
       const res = await doFetch(base + path, { credentials: "include" });
-      if (!res.ok) throw new Error(`YouTube 回應 ${res.status}`);
+      if (!res.ok) throw new Error(tr("rf_yt_status", { status: res.status }));
       return res.text();
     };
 
@@ -52,21 +54,25 @@
     if (!chat) {
       const play = /"playabilityStatus":\{"status":"([A-Z_]+)"(?:,"reason":"([^"]{0,200})")?/.exec(watchHtml);
       const why = !watch
-        ? "讀不到影片頁面的資料"
+        ? tr("rp_no_watch_data")
         : play && play[1] !== "OK"
-          ? `影片目前無法播放（${play[1]}${play[2] ? `：${play[2]}` : ""}）`
-          : "YouTube 沒有提供這部影片的聊天室（影片頁和 next 都沒有）：可能這場直播關閉了聊天室或聊天重播，或直播結束後重播還在處理中";
-      throw new Error(`讀不到聊天重播：${why}。`);
+          ? tr("rp_unplayable", { status: play[2] ? `${play[1]}: ${play[2]}` : play[1] })
+          : tr("rp_no_chat_panel");
+      throw new Error(tr("rp_no_replay", { why }));
     }
-    if (!chat.isReplay) throw new Error("這是直播中的聊天室或聊天重播尚未產生，請直播結束後再試，直播中請用自動上傳。");
+    if (!chat.isReplay) throw new Error(tr("rp_live_not_replay"));
 
     const html = await getText(`/live_chat_replay?continuation=${encodeURIComponent(chat.token)}`);
     const cfg = P.extractConfig(html);
     const first = P.extractInitialData(html);
     const live = first && P.findKey(first, "liveChatContinuation");
     if (!cfg.apiKey || !cfg.clientVersion || !live) {
-      const missing = [!cfg.apiKey && "API 金鑰", !cfg.clientVersion && "用戶端版本", !first && "頁面資料", first && !live && "聊天內容"].filter(Boolean);
-      throw new Error(`讀不到聊天重播頁面（缺少：${missing.join("、")}），YouTube 的頁面可能已變動。`);
+      // field codes, not text: the caller maps each code to an i18n key (replay_field_<code>)
+      const missing = [!cfg.apiKey && "apiKey", !cfg.clientVersion && "clientVersion", !first && "page", first && !live && "chat"].filter(Boolean);
+      const err = new Error(`replay page unreadable (missing: ${missing.join(", ")})`);
+      err.code = "replay_page_unreadable";
+      err.missing = missing;
+      throw err;
     }
 
     if (beforeStart) await beforeStart(owner, cfg);
@@ -87,7 +93,7 @@
           currentPlayerState: { playerOffsetMs: "0" },
         }),
       });
-      if (!res.ok) throw new Error(`讀取聊天重播時 YouTube 回應 ${res.status}`);
+      if (!res.ok) throw new Error(tr("rp_replay_status", { status: res.status }));
       const body = await res.json();
       const slice = body && body.continuationContents && body.continuationContents.liveChatContinuation;
       if (!slice) break;

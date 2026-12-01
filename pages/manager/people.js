@@ -105,8 +105,8 @@
     const out = rows.slice();
     out.sort((a, b) => {
       let comp;
-      if (key === "name") comp = label(a).localeCompare(label(b));
-      else if (key === "handle") comp = String(a.handle || a.channelId || "").localeCompare(String(b.handle || b.channelId || ""));
+      if (key === "name") comp = label(a).localeCompare(label(b), "en");
+      else if (key === "handle") comp = String(a.handle || a.channelId || "").localeCompare(String(b.handle || b.channelId || ""), "en");
       else if (key === "subs") comp = a.subs - b.subs;
       else comp = a.recent - b.recent;
       return comp * dir;

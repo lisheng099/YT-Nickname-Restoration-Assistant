@@ -1,6 +1,7 @@
 // ===========================================================
 // i18n.js - 多語言管理系統
-// 用途：支援使用者手動切換語言 (zh-TW / zh-CN / en / ja) 與自動偵測瀏覽器語系，
+// 用途：支援使用者手動切換語言 (zh-TW / zh-CN / en / ja / ko) 與自動偵測瀏覽器語系，
+//       缺字時的後備順序：目前語言 -> en -> zh-TW -> key，
 //       並相容 render() 與 apply() 兩種介面渲染呼叫方式。
 // ===========================================================
 
@@ -45,11 +46,14 @@ const I18n = {
   },
 
   t: function (key, params = {}) {
-    const dict = this.locales[this.currentLang] || this.locales["zh-TW"] || {};
-    let str = dict[key];
-
-    if (str === undefined && this.locales["zh-TW"]) {
-      str = this.locales["zh-TW"][key];
+    // Fallback order: current language -> en -> zh-TW -> key
+    let str;
+    for (const lang of [this.currentLang, "en", "zh-TW"]) {
+      const v = this.locales[lang] && this.locales[lang][key];
+      if (v !== undefined) {
+        str = v;
+        break;
+      }
     }
     if (str === undefined) {
       try {

@@ -324,7 +324,7 @@ const BgFetcher = {
         try {
           const currentGap = Date.now() - this.lastFetchTime;
           const gapInfo =
-            this.lastFetchTime === 0 ? "首次執行" : `${currentGap}ms`;
+            this.lastFetchTime === 0 ? "first run" : `${currentGap}ms`;
 
           Logger.info(`[Fetch Start] 正在抓取 ${handle}... (距上次: ${gapInfo})`);
 

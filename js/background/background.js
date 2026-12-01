@@ -6,6 +6,8 @@
 try {
   importScripts(
     "../shared/config.js",
+    "../shared/locales.js",
+    "../shared/i18n.js",
     "../shared/utils.js",
     "../libs/idb-keyval.js",
     "yt_parser.js",

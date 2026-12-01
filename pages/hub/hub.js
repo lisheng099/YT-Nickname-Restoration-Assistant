@@ -1,10 +1,11 @@
 // Viewer edition Hub: left sidebar switching between Viewers (manager), Settings, and Manual.
 (() => {
   const VIEWS = [
-    { id: "manager", i18n: "tab_manager", fallback: "📋 觀眾資料", src: "../manager/manager.html" },
-    { id: "settings", i18n: "tab_settings", fallback: "⚙️ 偏好設定", src: "../settings/settings.html" },
-    { id: "manual", i18n: "tab_manual", fallback: "📖 使用說明", src: "../manual/manual.html" },
+    { id: "manager", i18n: "tab_manager", src: "../manager/manager.html" },
+    { id: "settings", i18n: "tab_settings", src: "../settings/settings.html" },
+    { id: "manual", i18n: "tab_manual", src: "../manual/manual.html" },
   ];
+  const tr = (k) => (window.I18n ? window.I18n.t(k) : k);
 
   const nav = document.getElementById("nav");
   const main = document.getElementById("main");
@@ -22,7 +23,7 @@
     a.href = `#${v.id}`;
     a.dataset.view = v.id;
     a.setAttribute("data-i18n", v.i18n);
-    a.textContent = v.fallback;
+    a.textContent = tr(v.i18n);
     nav.appendChild(a);
   }
 
@@ -42,7 +43,7 @@
     if (!frames.has(view.id)) {
       const f = document.createElement("iframe");
       f.src = view.src;
-      f.title = view.fallback;
+      f.title = tr(view.i18n);
       main.appendChild(f);
       frames.set(view.id, f);
     }
