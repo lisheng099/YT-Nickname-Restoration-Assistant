@@ -172,6 +172,12 @@
     if (isComment(host)) {
       const m = hrefOf(author || authorOf(host)).match(/\/channel\/(UC[A-Za-z0-9_-]{22})/);
       if (m) return m[1];
+      // 連結只有 @handle：用攔截 /youtubei/v1/next 取得的 handle -> 頻道 ID 對照 (ingest-shared 的 IngestKnown)
+      const known = root.IngestKnown;
+      if (known) {
+        const handle = handleOf(host, author);
+        if (handle) return known.channelIdFor(handle);
+      }
     }
     return "";
   }
