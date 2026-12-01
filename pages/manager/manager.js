@@ -227,7 +227,7 @@ function renderList() {
       const refetchBtn = document.createElement("button");
       refetchBtn.className = "btn btn-sm refetch-btn";
       refetchBtn.textContent = "↻";
-      refetchBtn.title = I18n.t("scraper_lab") || "重新抓取頻道名稱";
+      refetchBtn.title = I18n.t("scraper_lab");
       refetchBtn.onclick = () => refetchHandle(refetchTarget, refetchBtn);
       tdAction.appendChild(refetchBtn);
     }
@@ -504,7 +504,7 @@ async function refetchHandle(handle, btn) {
       await loadAll();
     } else {
       const err = (res && res.error) || "Unknown";
-      alert(`${I18n.t("status_fail") || "抓取失敗"}: ${err}`);
+      alert(`${I18n.t("status_fail")}: ${err}`);
     }
   } finally {
     btn.disabled = false;

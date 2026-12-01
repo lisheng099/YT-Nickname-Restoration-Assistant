@@ -75,6 +75,14 @@
       .some((b) => names.includes(b.split("/")[0]));
   }
 
+  /** badges tag -> "owner" (broadcaster), "moderator", "member" (subscriber / founder) or "". */
+  function authorTypeOf(tags) {
+    if (hasBadge(tags, ["broadcaster"])) return "owner";
+    if (hasBadge(tags, ["moderator"])) return "moderator";
+    if (hasBadge(tags, ["subscriber", "founder"])) return "member";
+    return "";
+  }
+
   /** emotes tag "25:0-4,12-16/1902:6-10" -> [{ url, alt }] (one entry per emote id) using Twitch's own CDN. */
   function emoteImages(tags, text) {
     const out = [];
@@ -102,6 +110,7 @@
       authorName: tags["display-name"] || tags.login || loginOf(parsed.prefix),
       authorHandle: tags.login || loginOf(parsed.prefix) || null,
       kind,
+      authorType: authorTypeOf(tags),
       isMember: hasBadge(tags, ["subscriber", "founder"]),
       memberMonths: subscriberMonths(tags),
       timestamp: timestampOf(tags),

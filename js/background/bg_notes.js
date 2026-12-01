@@ -201,11 +201,27 @@ const BgNotes = {
   STORE_NAME: "notes",
   REV_KEY: "sm_viewer_notes_rev",
   PROFILES_KEY: "sm_viewer_profiles",
+  // Default profiles persist an id and a nameKey only; the label is resolved with I18n each time the list is read,
+  // so it follows the UI language. A renamed profile keeps the typed name and drops the nameKey.
   DEFAULT_PROFILES: [
-    { id: "p1", name: "設定檔 1（日常）" },
-    { id: "p2", name: "設定檔 2（工作）" },
-    { id: "p3", name: "設定檔 3" },
+    { id: "p1", nameKey: "profile_default_1" },
+    { id: "p2", nameKey: "profile_default_2" },
+    { id: "p3", nameKey: "profile_default_3" },
   ],
+
+  // Text for a key in the current UI language (I18n is loaded in the service worker; absent in Node tests)
+  label: function (key, params) {
+    return typeof I18n !== "undefined" ? I18n.t(key, params) : key;
+  },
+
+  // Re-read the stored UI language so default profile names follow it
+  syncLang: async function () {
+    try {
+      if (typeof I18n !== "undefined" && typeof chrome !== "undefined" && chrome.storage) await I18n.init();
+    } catch {
+      // keep the current language
+    }
+  },
 
   activeProfileId: null,
   profiles: null,
@@ -222,15 +238,23 @@ const BgNotes = {
       const id = String(item.id || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
       if (!id || seen.has(id)) continue;
       seen.add(id);
-      const name = String(item.name || id).trim().slice(0, 24) || id;
-      list.push({ id, name });
+      let nameKey = /^profile_default_[1-3]$/.test(String(item.nameKey || "")) ? item.nameKey : "";
+      let name = String(item.name || "").trim().slice(0, 24);
+      // Older versions stored the translated default name; recognise it by comparing with the zh-TW dictionary value
+      if (!nameKey && /^p[1-3]$/.test(id) && typeof I18nLocales !== "undefined") {
+        const legacy = `profile_default_${id.slice(1)}`;
+        if (name === (I18nLocales["zh-TW"] || {})[legacy]) nameKey = legacy;
+      }
+      if (nameKey) list.push({ id, name: this.label(nameKey), nameKey });
+      else list.push({ id, name: name || id });
     }
-    if (!seen.has("p1")) list.unshift({ id: "p1", name: "設定檔 1（日常）" });
+    if (!seen.has("p1")) list.unshift({ id: "p1", name: this.label("profile_default_1"), nameKey: "profile_default_1" });
     const active = seen.has(src.active) ? src.active : list[0].id;
     return { active, list: list.slice(0, 10) };
   },
 
-  readProfiles: function () {
+  readProfiles: async function () {
+    await this.syncLang();
     return new Promise((resolve) => {
       try {
         if (typeof chrome === "undefined" || !chrome.storage || !chrome.storage.local) {
@@ -250,7 +274,12 @@ const BgNotes = {
     this.profiles = clean.list;
     this.activeProfileId = clean.active;
     if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
-      await chrome.storage.local.set({ [this.PROFILES_KEY]: clean });
+      // persist ids and nameKey only for default profiles (no translated text)
+      const stored = {
+        active: clean.active,
+        list: clean.list.map((p) => (p.nameKey ? { id: p.id, nameKey: p.nameKey } : { id: p.id, name: p.name })),
+      };
+      await chrome.storage.local.set({ [this.PROFILES_KEY]: stored });
     }
     return clean;
   },
@@ -285,7 +314,9 @@ const BgNotes = {
 
   getProfiles: async function () {
     await this.ready();
-    return { active: this.activeProfileId || "p1", list: this.profiles || this.DEFAULT_PROFILES };
+    // re-read so default names follow the current UI language
+    const cur = await this.readProfiles();
+    return { active: this.activeProfileId || cur.active, list: cur.list };
   },
 
   switchProfile: async function (profileId) {
@@ -307,7 +338,8 @@ const BgNotes = {
     const cleanName = String(name || "").trim().slice(0, 24);
     if (!cleanName) throw new Error("empty_name");
     const cur = await this.readProfiles();
-    const nextList = cur.list.map((p) => (p.id === profileId ? { ...p, name: cleanName } : p));
+    // a typed name replaces the default label for good, so the nameKey is dropped
+    const nextList = cur.list.map((p) => (p.id === profileId ? { id: p.id, name: cleanName } : p));
     return this.saveProfiles({ ...cur, list: nextList });
   },
 
@@ -316,7 +348,7 @@ const BgNotes = {
     const cur = await this.readProfiles();
     if (cur.list.length >= 10) throw new Error("profile_limit");
     const id = `p_${Date.now().toString(36)}`;
-    const cleanName = String(name || "").trim().slice(0, 24) || `設定檔 ${cur.list.length + 1}`;
+    const cleanName = String(name || "").trim().slice(0, 24) || this.label("profile_new_n", { n: cur.list.length + 1 });
     return this.saveProfiles({ active: cur.active, list: [...cur.list, { id, name: cleanName }] });
   },
 

@@ -433,7 +433,7 @@
       copyBtn.type = "button";
       copyBtn.className = "sm-ln-icon sm-ln-copy";
       copyBtn.textContent = "🔗";
-      copyBtn.title = I18n.t("copy_link") || "複製頻道連結";
+      copyBtn.title = I18n.t("copy_link");
       copyBtn.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(url);
@@ -448,7 +448,7 @@
       openBtn.type = "button";
       openBtn.className = "sm-ln-icon sm-ln-open";
       openBtn.textContent = "↗";
-      openBtn.title = I18n.t("open_channel") || "前往頻道";
+      openBtn.title = I18n.t("open_channel");
       openBtn.addEventListener("click", () => {
         window.open(url, "_blank", "noopener");
       });
@@ -458,7 +458,7 @@
     managerBtn.type = "button";
     managerBtn.className = "sm-ln-icon sm-ln-manager";
     managerBtn.textContent = "📋";
-    managerBtn.title = I18n.t("local_open_manager") || "在觀眾資料頁查看";
+    managerBtn.title = I18n.t("local_open_manager");
     managerBtn.addEventListener("click", () => {
       send({ type: "OPEN_MANAGER", query: id.handle || id.channelId || "" });
     });
@@ -467,34 +467,34 @@
     closeBtn.type = "button";
     closeBtn.className = "sm-ln-close";
     closeBtn.textContent = "×";
-    closeBtn.setAttribute("aria-label", I18n.t("notes_close") || "關閉");
+    closeBtn.setAttribute("aria-label", I18n.t("notes_close"));
     closeBtn.addEventListener("click", closePanel);
     tools.appendChild(closeBtn);
     head.append(titleBox, tools);
 
     const nickLabel = document.createElement("label");
-    nickLabel.textContent = I18n.t("local_custom_nickname") || "自訂暱稱";
+    nickLabel.textContent = I18n.t("local_custom_nickname");
     const nickRow = document.createElement("div");
     nickRow.className = "sm-ln-row";
     const nickInput = document.createElement("input");
     nickInput.type = "text";
     nickInput.maxLength = NotesCore.LIMITS.NICKNAME;
     nickInput.value = (record && record.customNickname) || "";
-    nickInput.placeholder = I18n.t("local_nick_placeholder") || "輸入自訂暱稱（留空清除）";
+    nickInput.placeholder = I18n.t("local_nick_placeholder");
     const nickSave = document.createElement("button");
     nickSave.type = "button";
     nickSave.className = "sm-ln-btn";
-    nickSave.textContent = I18n.t("popup_save") || "儲存";
+    nickSave.textContent = I18n.t("popup_save");
     nickRow.append(nickInput, nickSave);
 
     const notesLabel = document.createElement("label");
-    notesLabel.textContent = I18n.t("local_notes_title") || "備註";
+    notesLabel.textContent = I18n.t("local_notes_title");
     const noteRow = document.createElement("div");
     noteRow.className = "sm-ln-row";
     const noteInput = document.createElement("input");
     noteInput.type = "text";
     noteInput.maxLength = NotesCore.LIMITS.NOTE;
-    noteInput.placeholder = I18n.t("local_note_placeholder") || "新增一則本機備註…";
+    noteInput.placeholder = I18n.t("local_note_placeholder");
     const noteAdd = document.createElement("button");
     noteAdd.type = "button";
     noteAdd.className = "sm-ln-btn";
@@ -510,7 +510,7 @@
       if (notes.length === 0) {
         const empty = document.createElement("p");
         empty.className = "sm-ln-empty";
-        empty.textContent = I18n.t("local_notes_empty") || "尚無備註";
+        empty.textContent = I18n.t("local_notes_empty");
         listEl.appendChild(empty);
         return;
       }
@@ -593,7 +593,7 @@
       const disableBtn = document.createElement("button");
       disableBtn.type = "button";
       disableBtn.className = "sm-ln-btn-ghost sm-ln-disable";
-      disableBtn.textContent = I18n.t("local_intro_disable") || "關閉此功能";
+      disableBtn.textContent = I18n.t("local_intro_disable");
       disableBtn.addEventListener("click", () => {
         closePanel();
         setFeatureEnabled(false);
@@ -601,7 +601,7 @@
       const okBtn = document.createElement("button");
       okBtn.type = "button";
       okBtn.className = "sm-ln-btn sm-ln-intro-close";
-      okBtn.textContent = I18n.t("notes_close") || "關閉";
+      okBtn.textContent = I18n.t("notes_close");
       okBtn.addEventListener("click", closePanel);
       actions.append(disableBtn, okBtn);
       intro.append(text, actions);

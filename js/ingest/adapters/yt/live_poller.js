@@ -3,11 +3,15 @@
  * Loads the chat page of the video once (for the API key, client version and the first continuation), then asks
  * /youtubei/v1/live_chat/get_live_chat for the next batch, waiting the timeoutMs the answer asks for (1 to 10 s).
  * The batches go through the same parser as the replay import (SmReplayParse.parseActions), so a live and a replay
- * message look the same. Requests carry the browser's own cookies (credentials "include"); nothing is sent anywhere
- * but youtube.com.
+ * message look the same. Requests are anonymous (credentials "omit"): InnerTube rejects a request that carries the
+ * login cookies without the matching SAPISIDHASH authorization (403). Instead the body sends the page's own client
+ * context with its visitorData, and the x-goog-visitor-id / x-youtube-client-* headers say who is asking. Nothing is
+ * sent anywhere but youtube.com.
  *
  * Failure handling: a 429 backs off and, on the second one in a row, the poller stops and reports
- * onFallback("rate_limited") so the caller can open a YouTube tab and use the fetch hook instead. Other errors are
+ * onFallback("rate_limited") so the caller can open a YouTube tab and use the fetch hook instead. A 403 (or a
+ * redirect to the consent page) is handled the same way but reported as onFallback("forbidden"); a 403 on the chat
+ * page itself reports it at once. Other errors are
  * retried three times, then reported as state "error". An answer without a continuation means the chat ended.
  *
  * fetch, timers and the parser are injected, so this runs in Node tests without a network.
@@ -72,7 +76,12 @@
     }
 
     async function loadPage() {
-      const res = await doFetch(`${base}/live_chat?is_popout=1&v=${opts.videoId}`, { credentials: "include" });
+      const res = await doFetch(`${base}/live_chat?is_popout=1&v=${opts.videoId}`, { credentials: "omit" });
+      if (typeof res.url === "string" && /^https?:\/\/consent\.youtube\.com\/|^https?:\/\/[^/]+\/consent/.test(res.url)) {
+        const err = new Error("chat page consent");
+        err.status = 403;
+        throw err;
+      }
       if (!res.ok) {
         const err = new Error(`chat page ${res.status}`);
         err.status = res.status;
@@ -86,11 +95,20 @@
     }
 
     async function poll(cfg, token) {
+      const clientName = cfg.clientName || "WEB";
+      const client = { ...(cfg.context || {}), clientName, clientVersion: cfg.clientVersion };
+      if (cfg.visitorData) client.visitorData = cfg.visitorData;
+      const headers = {
+        "content-type": "application/json",
+        "x-youtube-client-name": "1" /* numeric id of the WEB client */,
+        "x-youtube-client-version": cfg.clientVersion,
+      };
+      if (cfg.visitorData) headers["x-goog-visitor-id"] = cfg.visitorData;
       const res = await doFetch(`${base}/youtubei/v1/live_chat/get_live_chat?key=${cfg.apiKey}&prettyPrint=false`, {
         method: "POST",
-        credentials: "include",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ context: { client: { clientName: "WEB", clientVersion: cfg.clientVersion } }, continuation: token }),
+        credentials: "omit",
+        headers,
+        body: JSON.stringify({ context: { client }, continuation: token }),
       });
       if (!res.ok) {
         const err = new Error(`get_live_chat ${res.status}`);
@@ -105,9 +123,11 @@
       try {
         page = await loadPage();
       } catch (e) {
-        if (e && e.status === 429) {
-          if (opts.onFallback) opts.onFallback("rate_limited");
-          return setState("fallback", { reason: "rate_limited" });
+        if (e && (e.status === 429 || e.status === 403)) {
+          const reason = e.status === 403 ? "forbidden" : "rate_limited";
+          running = false;
+          if (opts.onFallback) opts.onFallback(reason);
+          return setState("fallback", { reason });
         }
         if (!running) return;
         return setState("error", { message: String((e && e.message) || e) });
@@ -116,6 +136,7 @@
       emit(parser.parseActions(hook.initialChatActionsOf(page.data)));
       let next = initialContinuation(page.data);
       let rateLimited = 0;
+      let forbidden = 0;
       let failures = 0;
       setState("running");
       while (running && next) {
@@ -123,8 +144,19 @@
         try {
           json = await poll(page.cfg, next.token);
           rateLimited = 0;
+          forbidden = 0;
           failures = 0;
         } catch (e) {
+          if (e && e.status === 403) {
+            forbidden += 1;
+            if (forbidden >= 2) {
+              running = false;
+              if (opts.onFallback) opts.onFallback("forbidden");
+              return setState("fallback", { reason: "forbidden" });
+            }
+            await sleep(RATE_LIMIT_DELAY);
+            continue;
+          }
           if (e && e.status === 429) {
             rateLimited += 1;
             if (rateLimited >= 2) {
