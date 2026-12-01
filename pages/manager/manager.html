@@ -401,11 +401,7 @@
       </div>
       <div id="emptyState" class="empty-state" style="display: none"></div>
 
-      <div class="pagination" id="paginationControl" style="display: none">
-        <button id="prevBtn" class="btn btn-sm" data-i18n="prev_page">上一頁</button>
-        <span id="pageInfo" class="page-info">1 / 1</span>
-        <button id="nextBtn" class="btn btn-sm" data-i18n="next_page">下一頁</button>
-      </div>
+      <div class="pagination" id="paginationControl" hidden></div>
     </div>
 
     <!-- 備份與清除：只備份使用者親手輸入的自訂暱稱與備註；名稱快取隨時會自動重抓，只留清除 -->
@@ -485,6 +481,7 @@
     <script src="../../js/shared/theme.js"></script>
     <script src="../../js/libs/idb-keyval.js"></script>
     <script src="../../js/shared/notes_core.js"></script>
+    <script src="../../js/shared/pager.js"></script>
     <script src="data_manager.js"></script>
     <script src="people.js"></script>
     <script src="manager.js"></script>
