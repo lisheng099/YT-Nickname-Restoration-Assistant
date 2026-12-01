@@ -15,6 +15,9 @@
     const data = event.data;
     if (event.source !== window || !data || data.source !== "sm-ingest" || data.type !== "yt-channel-pairs") return;
     if (!Array.isArray(data.pairs)) return;
-    for (const p of data.pairs.slice(0, 200)) if (p) known.add(p.handle, p.channelId);
+    const fresh = [];
+    for (const p of data.pairs.slice(0, 200)) if (p && known.add(p.handle, p.channelId)) fresh.push(p.handle);
+    // DataBridge warms its name cache for these before the comments are rendered (adapters/yt/prefetch.js)
+    if (fresh.length) window.dispatchEvent(new CustomEvent("sm-ingest-known", { detail: fresh }));
   });
 })(typeof globalThis !== "undefined" ? globalThis : self);

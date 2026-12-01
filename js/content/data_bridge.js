@@ -38,6 +38,38 @@ const DataBridge = {
 
   init: function () {
     this.syncSettings();
+    this.startPrefetch();
+  },
+
+  // Comment authors learned from /youtubei/v1/next before their comments render: look them up in the background
+  // cache (no YouTube request) so the name is ready when the comment appears (ingest-shared adapters/yt/prefetch.js).
+  prefetch: null,
+  startPrefetch: function () {
+    if (typeof window === "undefined" || !window.IngestPrefetch) return;
+    this.prefetch = window.IngestPrefetch.create({
+      isDone: (key) => this.pageCache.has(key) || this.inFlight.has(key),
+      lookup: (handles) =>
+        Promise.all(
+          handles.map(
+            (handle) =>
+              new Promise((resolve) => {
+                try {
+                  chrome.runtime.sendMessage({ type: "RESOLVE_CHANNEL_INFO", handle, ttlMs: this.currentTTL, cacheOnly: true }, (res) => {
+                    if (!chrome.runtime.lastError && res && res.success && res.fromCache && res.name && res.name !== "YouTube") {
+                      this.rememberPageCache(this.normalizeKey(handle), { name: res.name, subs: res.subs || 0, ts: res.ts || Date.now() });
+                    }
+                    resolve();
+                  });
+                } catch (e) {
+                  resolve();
+                }
+              })
+          )
+        ),
+    });
+    window.addEventListener("sm-ingest-known", (e) => {
+      if (this.prefetch && Array.isArray(e.detail)) this.prefetch.add(e.detail);
+    });
   },
 
   syncSettings: function () {
@@ -104,6 +136,7 @@ const DataBridge = {
     if (!handle || typeof callback !== "function") return;
     const key = this.normalizeKey(handle);
     if (!key) return;
+    if (this.prefetch) this.prefetch.forget(key);
 
     // 1. 頁內快取直接命中 (0 IPC)
     const local = this.pageCache.get(key);

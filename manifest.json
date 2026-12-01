@@ -44,6 +44,8 @@
         "js/shared/locales.js",
         "js/shared/i18n.js",
         "js/shared/theme.js",
+        "js/ingest/core/priority_queue.js",
+        "js/ingest/adapters/yt/prefetch.js",
         "js/ingest/adapters/yt/known_channels.js",
         "js/ingest/adapters/yt/comment_content.js",
         "js/shared/name_target.js",
