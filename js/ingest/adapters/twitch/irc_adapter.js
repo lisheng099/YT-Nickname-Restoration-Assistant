@@ -109,6 +109,7 @@
       authorId: tags["user-id"] || "",
       authorName: tags["display-name"] || tags.login || loginOf(parsed.prefix),
       authorHandle: tags.login || loginOf(parsed.prefix) || null,
+      broadcasterId: tags["room-id"] || null,
       kind,
       authorType: authorTypeOf(tags),
       isMember: hasBadge(tags, ["subscriber", "founder"]),
@@ -220,6 +221,9 @@
         if (state !== "open") {
           attempt = 0;
           setState("open");
+        }
+        if (parsed.command === "ROOMSTATE" && parsed.tags && parsed.tags["room-id"] && opts.onRoomState) {
+          opts.onRoomState({ broadcasterId: parsed.tags["room-id"], login: channel });
         }
         return;
       }

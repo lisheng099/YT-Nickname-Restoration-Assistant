@@ -118,6 +118,8 @@
       }
       .fuse-capsule.tripped { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
       .fuse-capsule.normal { background: #f0fdf4; color: #166534; border-color: #86efac; }
+      details.card > summary { cursor: pointer; font-size: 15px; font-weight: 700; }
+      details.card:not([open]) { gap: 0; }
       .footer-links { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
       .footer-links span { cursor: pointer; }
       .footer-links span:hover { text-decoration: underline; color: var(--text); }
@@ -182,16 +184,6 @@
         </div>
 
         <div class="row">
-          <span class="row-label" data-i18n="ttl_days" data-i18n-title="ttl_days_title">過期時間 (天):</span>
-          <input type="number" id="ttlDaysInput" min="1" max="365" />
-        </div>
-
-        <div class="row">
-          <span class="row-label" data-i18n="del_days" data-i18n-title="del_days_title">刪除時間 (天):</span>
-          <input type="number" id="deleteDaysInput" min="7" max="730" />
-        </div>
-
-        <div class="row">
           <span class="row-label" data-i18n="dual_node" data-i18n-title="dual_node_title">雙節點替換:</span>
           <input type="checkbox" id="dualNodeInput" checked />
         </div>
@@ -199,6 +191,22 @@
         <div class="row">
           <span class="row-label" data-i18n="click_copy" data-i18n-title="click_copy_title">點擊複製連結:</span>
           <input type="checkbox" id="clickToCopyInput" />
+        </div>
+      </section>
+
+      <!-- Card 3: 進階 (cache days, fetch speed, debug log), folded by default -->
+      <details class="card" id="advancedBox">
+        <summary data-i18n="settings_advanced">進階</summary>
+        <div class="hint" data-i18n="settings_advanced_hint">名稱快取保存多久、向 YouTube 抓名稱的頻率，以及除錯紀錄。一般不需要更改。</div>
+
+        <div class="row">
+          <span class="row-label" data-i18n="ttl_days" data-i18n-title="ttl_days_title">過期時間 (天):</span>
+          <input type="number" id="ttlDaysInput" min="1" max="365" />
+        </div>
+
+        <div class="row">
+          <span class="row-label" data-i18n="del_days" data-i18n-title="del_days_title">刪除時間 (天):</span>
+          <input type="number" id="deleteDaysInput" min="7" max="730" />
         </div>
 
         <div class="row">
@@ -213,11 +221,11 @@
           <span class="row-label" data-i18n="show_log" data-i18n-title="show_log_title">顯示除錯紀錄 (Log):</span>
           <input type="checkbox" id="debugModeInput" />
         </div>
+      </details>
 
-        <div style="display: flex; justify-content: flex-end; margin-top: 4px">
-          <button type="button" id="saveSettingsBtn" class="primary" data-i18n="save_settings">儲存設定 (需重新整理)</button>
-        </div>
-      </section>
+      <div style="display: flex; justify-content: flex-end">
+        <button type="button" id="saveSettingsBtn" class="primary" data-i18n="save_settings">儲存設定 (需重新整理)</button>
+      </div>
 
       <!-- Card 4: Fuse status & About -->
       <section class="card">
