@@ -82,12 +82,16 @@
     }
     const isMember = !!raw.isMember;
     const offset = raw.offsetSec === null || raw.offsetSec === undefined ? null : Number(raw.offsetSec);
+    const bid = raw.platform === "twitch" && typeof raw.broadcasterId === "string" && /^\d{1,20}$/.test(raw.broadcasterId.trim())
+      ? raw.broadcasterId.trim()
+      : null;
     return {
       platform: raw.platform,
       id: str(raw.id, LIMITS.ID),
       authorId,
       authorName: str(raw.authorName, LIMITS.NAME),
       authorHandle: str(raw.authorHandle, LIMITS.NAME) || null,
+      broadcasterId: bid,
       message: str(raw.message, LIMITS.MESSAGE),
       kind: KINDS.includes(raw.kind) ? raw.kind : "text",
       amount: nonNegative(raw.amount),

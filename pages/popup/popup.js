@@ -98,6 +98,15 @@
     window.close();
   };
   document.getElementById("openManagerBtn")?.addEventListener("click", () => openHub("manager"));
+  document.getElementById("openMultiChatBtn")?.addEventListener("click", () => {
+    chrome.windows.create({
+      url: chrome.runtime.getURL("pages/multichat/multichat.html"),
+      type: "popup",
+      width: 520,
+      height: 760,
+    });
+    window.close();
+  });
   document.getElementById("openSettingsBtn")?.addEventListener("click", () => openHub("settings"));
   document.getElementById("openManualBtn")?.addEventListener("click", () => openHub("manual"));
   document.getElementById("openReadmeBtn")?.addEventListener("click", () => {

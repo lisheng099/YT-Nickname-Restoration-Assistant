@@ -3,7 +3,7 @@
   "name": "__MSG_appName__",
   "description": "__MSG_appDesc__",
   "default_locale": "en",
-  "version": "1.4.17",
+  "version": "1.4.19",
   "minimum_chrome_version": "111",
   "icons": {
     "16": "icons/logo-16.png",
@@ -54,6 +54,17 @@
         "js/content/scanner.js",
         "js/shared/notes_core.js",
         "js/content/local_notes.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/live_chat*",
+        "https://studio.youtube.com/live_chat*"
+      ],
+      "js": [
+        "js/content/multichat_relay.js"
       ],
       "run_at": "document_idle",
       "all_frames": true

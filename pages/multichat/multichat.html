@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="vmc_title">Multi-Chat Reader</title>
+    <link rel="stylesheet" href="multichat.css" />
+  </head>
+  <body>
+    <button type="button" id="settingsFab" class="vmc-fab" aria-expanded="true" aria-controls="settingsPanel">
+      <span aria-hidden="true">⚙</span>
+      <span id="settingsFabText" data-i18n="vmc_fab_close"></span>
+      <span id="settingsFabCount" class="vmc-fab-badge" hidden>0</span>
+    </button>
+
+    <header id="settingsPanel" class="vmc-bar">
+      <div id="sourceList" class="vmc-sources"></div>
+      <div class="vmc-bar-foot">
+        <button type="button" id="addChannelBtn" data-i18n="vmc_add_channel"></button>
+        <select id="channelFilter" aria-label="Filter"></select>
+        <button type="button" id="clearBtn" data-i18n="vmc_clear"></button>
+      </div>
+      <p class="vmc-hint" data-i18n="vmc_native_hint"></p>
+    </header>
+
+    <main>
+      <p id="emptyState" class="vmc-empty" data-i18n="vmc_empty"></p>
+      <ol id="msgList" class="vmc-list" aria-live="polite"></ol>
+    </main>
+
+    <footer id="nativeBar" class="vmc-native-bar" hidden></footer>
+
+    <script src="../../js/shared/config.js"></script>
+    <script src="../../js/shared/locales.js"></script>
+    <script src="../../js/shared/i18n.js"></script>
+    <script src="../../js/shared/theme.js"></script>
+    <script src="../../js/shared/multi_chat_sources.js"></script>
+    <script src="../../js/ingest/core/schema.js"></script>
+    <script src="../../js/ingest/core/event_bus.js"></script>
+    <script src="../../js/ingest/adapters/twitch/irc_adapter.js"></script>
+    <script src="multichat.js"></script>
+  </body>
+</html>
