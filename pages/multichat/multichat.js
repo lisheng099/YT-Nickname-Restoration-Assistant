@@ -483,6 +483,7 @@
 
   (async () => {
     if (window.I18n && typeof window.I18n.init === "function") await window.I18n.init();
+    if (window.I18n && typeof window.I18n.translatePage === "function") window.I18n.translatePage(document);
     if (window.Theme && typeof window.Theme.init === "function") window.Theme.init();
     loadLocalNotes();
     chrome.storage.local.get(STORE_KEY, (res) => {
